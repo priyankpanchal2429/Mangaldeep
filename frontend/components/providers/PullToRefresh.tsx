@@ -154,12 +154,14 @@ export function PullToRefresh() {
       aria-live="polite"
       aria-label={refreshing ? 'Refreshing content' : ready ? 'Release to refresh' : undefined}
       className={cn(
-        'pointer-events-none fixed left-1/2 top-0 z-[80] -translate-x-1/2 transition-opacity duration-150',
+        'pointer-events-none fixed inset-x-0 top-0 z-[80] flex justify-center',
         visible ? 'opacity-100' : 'opacity-0'
       )}
       style={{
-        transform: `translate(-50%, ${visible ? Math.max(-44, pullY - 44) : -56}px)`,
-        transition: pullingRef.current ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease',
+        transform: `translateY(${visible ? Math.max(-44, pullY - 44) : -56}px)`,
+        transition: pullingRef.current
+          ? 'none'
+          : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease',
       }}
     >
       <div
