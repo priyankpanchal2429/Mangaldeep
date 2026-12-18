@@ -89,6 +89,7 @@ html {
   background-color: var(--bg);
   color: var(--charcoal);
   touch-action: manipulation;
+  overscroll-behavior-y: contain;
 }
 
 body {
@@ -98,6 +99,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   touch-action: manipulation;
+  overscroll-behavior-y: contain;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 

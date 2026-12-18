@@ -1,13 +1,19 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-const PULL_THRESHOLD = 68;
-const MAX_PULL_DISTANCE = 96;
+const PULL_THRESHOLD = 52;
+const MAX_PULL_DISTANCE = 88;
+const DAMPING = 0.58;
 const MIN_SPIN_MS = 450;
+
+function getScrollTop(): number {
+  return Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+}
 
 /**
  * Returns true if the touch target is inside an open modal/dialog
@@ -30,11 +36,14 @@ function shouldIgnoreTouchStart(target: EventTarget | null): boolean {
 }
 
 /**
- * Native-feeling pull-to-refresh gesture shared by Customer and Admin PWAs.
- * No buttons — users simply pull down from the top of the page to refetch active queries.
+ * Reliable pull-to-refresh gesture shared by Customer and Admin PWAs:
+ * - Sensitive threshold (~90px finger pull -> 52px visual) so quick pulls trigger reliably.
+ * - Non-blocking SW update check (never hangs reload/refetch on slow mobile networks).
+ * - Portaled centered indicator so nothing inside the page shell shifts or clips it.
  */
 export function PullToRefresh() {
   const queryClient = useQueryClient();
+  const [mounted, setMounted] = useState(false);
   const [pullY, setPullY] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -45,9 +54,21 @@ export function PullToRefresh() {
   const pullYRef = useRef(0);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const resetGesture = () => {
+      startYRef.current = null;
+      startXRef.current = null;
+      pullingRef.current = false;
+      pullYRef.current = 0;
+      setPullY(0);
+    };
+
     const handleTouchStart = (e: TouchEvent) => {
       if (refreshingRef.current || e.touches.length !== 1) return;
-      if (window.scrollY > 0) return;
+      if (getScrollTop() > 2) return;
       if (shouldIgnoreTouchStart(e.target)) return;
 
       startYRef.current = e.touches[0].clientY;
@@ -57,29 +78,16 @@ export function PullToRefresh() {
 
     const handleTouchMove = (e: TouchEvent) => {
       if (refreshingRef.current || startYRef.current === null || startXRef.current === null) return;
-      if (e.touches.length !== 1) {
-        startYRef.current = null;
-        startXRef.current = null;
-        pullingRef.current = false;
-        pullYRef.current = 0;
-        setPullY(0);
-        return;
-      }
-      if (window.scrollY > 0) {
-        startYRef.current = null;
-        startXRef.current = null;
-        pullingRef.current = false;
-        pullYRef.current = 0;
-        setPullY(0);
+      if (e.touches.length !== 1 || getScrollTop() > 2) {
+        resetGesture();
         return;
       }
 
       const dy = e.touches[0].clientY - startYRef.current;
       const dx = Math.abs(e.touches[0].clientX - startXRef.current);
 
-      // Ignore upward scrolls or primarily horizontal carousel swipes
       if (!pullingRef.current) {
-        if (dy <= 10 || dx > dy) return;
+        if (dy <= 8 || dx > dy) return;
         pullingRef.current = true;
       }
 
@@ -89,8 +97,7 @@ export function PullToRefresh() {
         return;
       }
 
-      // Rubber-band resistance curve
-      const damped = Math.min(MAX_PULL_DISTANCE, dy * 0.5);
+      const damped = Math.min(MAX_PULL_DISTANCE, dy * DAMPING);
       pullYRef.current = damped;
       setPullY(damped);
 
@@ -116,22 +123,24 @@ export function PullToRefresh() {
       pullYRef.current = PULL_THRESHOLD;
       setPullY(PULL_THRESHOLD);
 
+      // Fire-and-forget service worker update check so it never blocks refresh on slow networks
+      if ('serviceWorker' in navigator) {
+        void navigator.serviceWorker
+          .getRegistration('/')
+          .then((reg) => reg?.update())
+          .catch(() => undefined);
+      }
+
+      // Admin route: hard reload so newly deployed UI changes always appear immediately
+      if (window.location.pathname.startsWith('/admin')) {
+        window.setTimeout(() => {
+          window.location.reload();
+        }, 250);
+        return;
+      }
+
       const startedAt = Date.now();
       try {
-        // Also check for a newer deployed service worker while refreshing live API data
-        if ('serviceWorker' in navigator) {
-          await navigator.serviceWorker
-            .getRegistration('/')
-            .then((reg) => reg?.update())
-            .catch(() => undefined);
-        }
-
-        // On /admin, pulling down also reloads the page so newly deployed UI changes always appear
-        if (window.location.pathname.startsWith('/admin')) {
-          window.location.reload();
-          return;
-        }
-
         await queryClient.invalidateQueries();
         await queryClient.refetchQueries({ type: 'active' });
       } finally {
@@ -146,36 +155,38 @@ export function PullToRefresh() {
       }
     };
 
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: false });
-    window.addEventListener('touchend', finishPull, { passive: true });
-    window.addEventListener('touchcancel', finishPull, { passive: true });
+    document.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    document.addEventListener('touchend', finishPull, { passive: true });
+    document.addEventListener('touchcancel', finishPull, { passive: true });
 
     return () => {
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', finishPull);
-      window.removeEventListener('touchcancel', finishPull);
+      document.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('touchmove', handleTouchMove);
+      document.removeEventListener('touchend', finishPull);
+      document.removeEventListener('touchcancel', finishPull);
     };
   }, [queryClient]);
+
+  if (!mounted) return null;
 
   const visible = pullY > 0 || refreshing;
   const ready = pullY >= PULL_THRESHOLD;
   const rotation = refreshing ? 0 : Math.round((pullY / PULL_THRESHOLD) * 240);
 
-  return (
+  return createPortal(
     <div
       aria-live="polite"
       aria-label={refreshing ? 'Refreshing content' : ready ? 'Release to refresh' : undefined}
       className={cn(
-        'pointer-events-none fixed inset-x-0 top-0 z-[80] flex justify-center',
+        'pointer-events-none fixed inset-x-0 top-0 z-[95] flex justify-center',
         visible ? 'opacity-100' : 'opacity-0'
       )}
       style={{
-        transform: `translateY(${visible ? Math.max(-44, pullY - 44) : -56}px)`,
+        transform: `translateY(${visible ? Math.max(-44, pullY - 38) : -56}px)`,
         transition: pullingRef.current
           ? 'none'
-          : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease',
+          : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease',
       }}
     >
       <div
@@ -191,6 +202,7 @@ export function PullToRefresh() {
           aria-hidden="true"
         />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
