@@ -2,216 +2,203 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Shirt, Plus, QrCode, ArrowRight, Settings } from 'lucide-react';
+import {
+  ArrowRight,
+  FolderTree,
+  Image as ImageIcon,
+  Plus,
+  QrCode,
+  Shirt,
+} from 'lucide-react';
 import { useDashboardStats } from '@/features/dashboard/hooks';
-import { Badge, Button, Card, EmptyState, Skeleton } from '@/components/ui';
-import { AVAILABILITY_META } from '@/lib/constants';
-import { formatInrPrice, formatShortDate } from '@/lib/formatters';
+import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
+import { formatInrPrice } from '@/lib/formatters';
+
+const MANAGE_TILES = [
+  { href: '/admin/products', label: 'Products', icon: Shirt },
+  { href: '/admin/categories', label: 'Categories', icon: FolderTree },
+  { href: '/admin/homepage', label: 'Banners', icon: ImageIcon },
+  { href: '/admin/qr', label: 'QR Code', icon: QrCode },
+];
 
 export default function AdminDashboardPage() {
   const { data: stats, isLoading, isError, refetch } = useDashboardStats();
 
-  const kpis = [
-    { label: 'Total products', value: stats?.totalProducts ?? 0 },
-    { label: 'Active', value: stats?.activeProducts ?? 0 },
-    { label: 'Inactive', value: stats?.inactiveProducts ?? 0 },
-    { label: 'Categories', value: stats?.totalCategories ?? 0 },
-    { label: 'Out of stock', value: stats?.outOfStockProducts ?? 0 },
+  const totalProducts = stats?.totalProducts ?? 0;
+  const activeProducts = stats?.activeProducts ?? 0;
+  const inactiveProducts = stats?.inactiveProducts ?? 0;
+  const totalCategories = stats?.totalCategories ?? 0;
+
+  const shortcutStats = [
     { label: 'Featured', value: stats?.featuredProducts ?? 0 },
-    { label: 'New arrivals', value: stats?.newArrivals ?? 0 },
+    { label: 'New In', value: stats?.newArrivals ?? 0 },
+    { label: 'Out of Stock', value: stats?.outOfStockProducts ?? 0 },
   ];
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      {/* Header + Thumb-Friendly Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div>
-          <h1 className="font-sans text-2xl sm:text-3xl font-bold text-charcoal tracking-[-0.025em]">
-            Dashboard
-          </h1>
-          <p className="text-sm text-ink-muted mt-0.5">
-            Live overview of your Mangaldeep catalog.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:flex gap-2.5">
-          <Link href="/admin/products" className="col-span-2 sm:col-span-1">
-            <Button size="lg" className="w-full sm:w-auto h-11 rounded-xl">
-              <Plus className="h-4 w-4" strokeWidth={2} />
-              Add product
-            </Button>
-          </Link>
-          <Link href="/admin/qr">
-            <Button variant="outline" className="w-full sm:w-auto h-11 rounded-xl">
-              <QrCode className="h-4 w-4" strokeWidth={1.7} />
-              QR code
-            </Button>
-          </Link>
-          <Link href="/admin/settings" className="sm:hidden">
-            <Button variant="outline" className="w-full h-11 rounded-xl">
-              <Settings className="h-4 w-4" strokeWidth={1.7} />
-              Settings
-            </Button>
-          </Link>
-        </div>
-      </div>
-
+    <div className="space-y-5 lg:space-y-6">
       {isError && (
-        <Card className="p-4 border-[#F0CACA] bg-[#FDF2F2] flex items-center justify-between gap-4">
-          <p className="text-sm text-danger font-medium">Unable to load dashboard stats.</p>
+        <Card className="flex items-center justify-between gap-4 border-[#F0CACA] bg-[#FDF2F2] p-4">
+          <p className="text-sm font-medium text-danger">Unable to load dashboard stats.</p>
           <Button variant="outline" size="sm" onClick={() => void refetch()}>
             Retry
           </Button>
         </Card>
       )}
 
-      {/* Clean KPI Grid (2 cols on phone, 4 on tablet, 7 on wide desktop) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">
-        {kpis.map((item) => (
-          <Card key={item.label} className="p-4 flex flex-col justify-between gap-1.5">
-            <p className="text-xs font-medium text-ink-muted">{item.label}</p>
-            {isLoading ? (
-              <Skeleton className="h-8 w-12" />
-            ) : (
-              <p className="text-3xl font-bold text-charcoal leading-none tabular-nums">
-                {item.value}
+      {/* Top Row: Crimson Hero Summary Card + 3 Shortcut Stats */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr] lg:items-stretch">
+        <div className="flex flex-col justify-between gap-5 rounded-[26px] bg-gradient-to-br from-maroon to-maroon-dark p-5 text-white shadow-elevated sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-white/85">Total Catalog Products</p>
+              {isLoading ? (
+                <div className="mt-2 h-11 w-20 animate-pulse rounded-xl bg-white/20" />
+              ) : (
+                <p className="mt-1.5 text-[42px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">
+                  {totalProducts}
+                </p>
+              )}
+              <p className="mt-2 text-xs text-white/85 tabular-nums">
+                {activeProducts} active · {inactiveProducts} hidden
               </p>
-            )}
-          </Card>
-        ))}
-      </div>
+            </div>
 
-      {/* Recently Added Products */}
-      <Card className="overflow-hidden">
-        <div className="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-border-soft">
-          <div>
-            <h2 className="font-sans text-lg font-bold text-charcoal tracking-[-0.015em]">
-              Recently added
-            </h2>
-            <p className="text-xs text-ink-muted">Latest pieces across all categories.</p>
+            <Link
+              href="/admin/categories"
+              className="shrink-0 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-white/30 tabular-nums"
+            >
+              {totalCategories} categories
+            </Link>
           </div>
+
           <Link
             href="/admin/products"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-maroon hover:text-maroon-dark shrink-0"
+            className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-white px-5 text-sm font-extrabold text-[#8B1E24] transition-opacity hover:opacity-95 lg:w-fit lg:px-6"
           >
-            See all <ArrowRight className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+            Add New Product
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2.5 lg:grid-cols-1 lg:gap-3">
+          {shortcutStats.map((item) => (
+            <Link
+              key={item.label}
+              href="/admin/products"
+              className="flex flex-col items-center justify-center rounded-[20px] border border-border-soft bg-surface px-2.5 py-3.5 text-center shadow-soft transition-colors hover:border-border-strong lg:flex-row lg:justify-between lg:px-5 lg:py-4"
+            >
+              <span className="text-xs font-semibold text-ink-muted lg:text-sm">
+                {item.label}
+              </span>
+              {isLoading ? (
+                <Skeleton className="mt-1.5 h-6 w-8 lg:mt-0" />
+              ) : (
+                <span className="mt-1 text-[22px] font-extrabold leading-none text-charcoal tabular-nums lg:mt-0">
+                  {item.value}
+                </span>
+              )}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Compact Manage Icon Tiles (tight padding around crisp 26px icons) */}
+      <section>
+        <h2 className="mb-2.5 text-[15px] font-extrabold tracking-[-0.02em] text-charcoal">
+          Manage
+        </h2>
+        <div className="grid grid-cols-4 gap-2 sm:max-w-md sm:gap-3">
+          {MANAGE_TILES.map((tile) => {
+            const Icon = tile.icon;
+            return (
+              <Link
+                key={tile.href}
+                href={tile.href}
+                className="group flex flex-col items-center gap-1.5 text-center"
+              >
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border-soft bg-surface text-maroon shadow-soft transition-colors group-hover:border-maroon/40 group-hover:bg-champagne/40">
+                  <Icon className="h-[26px] w-[26px]" strokeWidth={1.9} aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-bold text-charcoal">{tile.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Uncluttered Recently Added List */}
+      <section>
+        <div className="mb-2.5 flex items-center justify-between gap-3">
+          <h2 className="text-[15px] font-extrabold tracking-[-0.02em] text-charcoal">
+            Recently Added
+          </h2>
+          <Link
+            href="/admin/products"
+            className="inline-flex items-center gap-1 text-xs font-bold text-maroon hover:text-maroon-dark"
+          >
+            See all
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
           </Link>
         </div>
 
         {isLoading ? (
-          <div className="p-4 space-y-3">
+          <div className="space-y-2.5">
             {[1, 2, 3].map((n) => (
-              <Skeleton key={n} className="h-16 w-full" />
+              <Skeleton key={n} className="h-[74px] w-full rounded-[20px]" />
             ))}
           </div>
         ) : !stats?.recentProducts.length ? (
-          <div className="p-5">
+          <Card className="p-5">
             <EmptyState
-              icon={<Shirt className="h-5 w-5" strokeWidth={1.6} />}
+              icon={<Shirt className="h-5 w-5" strokeWidth={1.8} />}
               title="No products yet"
               description="Add your first saree, lehenga, or ethnic wear piece to start your catalog."
               action={
                 <Link href="/admin/products">
-                  <Button size="lg" className="rounded-xl">
-                    <Plus className="h-4 w-4" /> Add first product
+                  <Button size="lg" className="rounded-full">
+                    <Plus className="h-4 w-4" strokeWidth={2.2} />
+                    Add first product
                   </Button>
                 </Link>
               }
             />
-          </div>
+          </Card>
         ) : (
-          <>
-            {/* Mobile Card List (easy to read one-handed on phone) */}
-            <div className="md:hidden divide-y divide-border-soft">
-              {stats.recentProducts.map((item) => {
-                const avail = AVAILABILITY_META[item.availability];
-                return (
-                  <Link
-                    key={item.id}
-                    href="/admin/products"
-                    className="flex items-center gap-3 p-4 hover:bg-ivory-deep/50 transition-colors"
-                  >
-                    <div className="h-14 w-12 rounded-xl overflow-hidden border border-border-soft bg-ivory-deep shrink-0">
-                      {item.thumbnailUrl && (
-                        <img src={item.thumbnailUrl} alt={item.name} className="h-full w-full object-cover" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-sm font-semibold text-charcoal truncate">{item.name}</p>
-                      <div className="flex items-center gap-2 text-xs text-ink-muted">
-                        <span>{item.categoryName}</span>
-                        <span>•</span>
-                        <span className="font-mono text-[11px]">{item.sku}</span>
-                      </div>
-                      <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <span className="text-sm font-bold text-charcoal tabular-nums">
-                          {item.price !== null ? formatInrPrice(item.price) : 'Inquire'}
-                        </span>
-                        <Badge className={avail.badgeClass}>{avail.label}</Badge>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+          <div className="space-y-2.5">
+            {stats.recentProducts.map((item) => (
+              <Link
+                key={item.id}
+                href="/admin/products"
+                className="flex items-center gap-3 rounded-[20px] border border-border-soft bg-surface p-3 shadow-soft transition-colors hover:border-border-strong"
+              >
+                <div className="flex h-[58px] w-[50px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-border-soft bg-champagne/40 text-maroon/35">
+                  {item.thumbnailUrl ? (
+                    <img
+                      src={item.thumbnailUrl}
+                      alt={item.name}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  ) : (
+                    <Shirt className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
+                  )}
+                </div>
 
-            {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-ivory-deep text-xs font-medium text-ink-muted">
-                  <tr>
-                    <th className="px-5 py-3 font-medium">Product</th>
-                    <th className="px-4 py-3 font-medium">Product Code</th>
-                    <th className="px-4 py-3 font-medium">Category</th>
-                    <th className="px-4 py-3 font-medium">Price</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
-                    <th className="px-4 py-3 font-medium">Added</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-soft">
-                  {stats.recentProducts.map((item) => {
-                    const avail = AVAILABILITY_META[item.availability];
-                    return (
-                      <tr key={item.id} className="hover:bg-ivory-deep/40">
-                        <td className="px-5 py-3">
-                          <div className="flex items-center gap-3">
-                            <div className="h-11 w-9 rounded-lg overflow-hidden border border-border-soft bg-ivory-deep shrink-0">
-                              {item.thumbnailUrl && (
-                                <img
-                                  src={item.thumbnailUrl}
-                                  alt={item.name}
-                                  className="h-full w-full object-cover"
-                                />
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="font-medium text-charcoal truncate max-w-[220px]">{item.name}</p>
-                              {!item.active && (
-                                <span className="text-[11px] text-ink-subtle">Hidden from catalog</span>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 font-mono text-xs text-ink-muted">{item.sku}</td>
-                        <td className="px-4 py-3 text-ink-muted">{item.categoryName}</td>
-                        <td className="px-4 py-3 font-semibold text-charcoal tabular-nums">
-                          {item.price !== null ? formatInrPrice(item.price) : '—'}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge className={avail.badgeClass}>{avail.label}</Badge>
-                        </td>
-                        <td className="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">
-                          {formatShortDate(item.createdAt)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13.5px] font-bold text-charcoal">{item.name}</p>
+                  <p className="mt-0.5 truncate text-[11.5px] text-ink-muted">
+                    {item.categoryName} · {item.sku}
+                  </p>
+                </div>
+
+                <span className="shrink-0 text-[13.5px] font-extrabold text-charcoal tabular-nums">
+                  {item.price !== null ? formatInrPrice(item.price) : 'Inquire'}
+                </span>
+              </Link>
+            ))}
+          </div>
         )}
-      </Card>
+      </section>
     </div>
   );
 }

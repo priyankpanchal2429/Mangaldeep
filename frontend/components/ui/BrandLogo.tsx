@@ -49,20 +49,20 @@ function DiyaMark({ className }: { className?: string }) {
 
 const SIZE_MAP = {
   sm: {
-    badge: 'h-8 w-8 rounded-xl',
-    icon: 'h-5 w-5',
+    badge: 'h-9 w-9 rounded-xl p-1',
+    icon: 'h-6 w-6',
     word: 'text-[19px]',
     tagline: 'text-[9.5px]',
   },
   md: {
-    badge: 'h-9 w-9 rounded-xl',
-    icon: 'h-[22px] w-[22px]',
+    badge: 'h-9 w-9 rounded-xl p-1',
+    icon: 'h-6 w-6',
     word: 'text-[21px] sm:text-[23px]',
     tagline: 'text-[10px]',
   },
   lg: {
-    badge: 'h-12 w-12 rounded-2xl',
-    icon: 'h-7 w-7',
+    badge: 'h-12 w-12 rounded-2xl p-1.5',
+    icon: 'h-8 w-8',
     word: 'text-3xl',
     tagline: 'text-[11px]',
   },
