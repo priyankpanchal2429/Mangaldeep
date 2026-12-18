@@ -41,9 +41,16 @@ export function ServiceWorkerRegistrar() {
       }
     };
 
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && activeReg) {
+        void activeReg.update();
+      }
+    }, 30_000);
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      window.clearInterval(interval);
       navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };

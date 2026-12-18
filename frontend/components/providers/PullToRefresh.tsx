@@ -2,14 +2,12 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const PULL_THRESHOLD = 52;
 const MAX_PULL_DISTANCE = 88;
 const DAMPING = 0.58;
-const MIN_SPIN_MS = 450;
 
 function getScrollTop(): number {
   return Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
@@ -42,7 +40,6 @@ function shouldIgnoreTouchStart(target: EventTarget | null): boolean {
  * - Portaled centered indicator so nothing inside the page shell shifts or clips it.
  */
 export function PullToRefresh() {
-  const queryClient = useQueryClient();
   const [mounted, setMounted] = useState(false);
   const [pullY, setPullY] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -131,28 +128,11 @@ export function PullToRefresh() {
           .catch(() => undefined);
       }
 
-      // Admin route: hard reload so newly deployed UI changes always appear immediately
-      if (window.location.pathname.startsWith('/admin')) {
-        window.setTimeout(() => {
-          window.location.reload();
-        }, 250);
-        return;
-      }
-
-      const startedAt = Date.now();
-      try {
-        await queryClient.invalidateQueries();
-        await queryClient.refetchQueries({ type: 'active' });
-      } finally {
-        const elapsed = Date.now() - startedAt;
-        const wait = Math.max(0, MIN_SPIN_MS - elapsed);
-        window.setTimeout(() => {
-          refreshingRef.current = false;
-          setRefreshing(false);
-          pullYRef.current = 0;
-          setPullY(0);
-        }, wait);
-      }
+      // Reload directly on both Customer and Admin so pull-to-refresh fetches BOTH
+      // the latest deployed UI and fresh MongoDB data immediately (no need to leave & return).
+      window.setTimeout(() => {
+        window.location.reload();
+      }, 260);
     };
 
     document.addEventListener('touchstart', handleTouchStart, { passive: true });
@@ -166,7 +146,7 @@ export function PullToRefresh() {
       document.removeEventListener('touchend', finishPull);
       document.removeEventListener('touchcancel', finishPull);
     };
-  }, [queryClient]);
+  }, []);
 
   if (!mounted) return null;
 
