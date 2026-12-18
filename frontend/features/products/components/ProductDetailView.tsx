@@ -143,40 +143,43 @@ export function ProductDetailView({ slug }: { slug: string }) {
       {/* Main Split (Mobile: edge-to-edge image + overlapping rounded-t-3xl sheet) */}
       <div className="mx-auto max-w-6xl md:px-6 grid grid-cols-1 md:grid-cols-2 md:gap-10 lg:gap-14 items-start">
         <div className="relative">
-          {/* Mobile Floating Top Bar */}
-          <div className="md:hidden fixed top-0 inset-x-0 z-30 flex items-center justify-between px-4 pt-4 pointer-events-none">
+          {/* Mobile Top Bar matching reference screen 3 */}
+          <div className="md:hidden fixed top-0 inset-x-0 z-30 flex items-center justify-between px-4 py-3 bg-ivory-deep/85 backdrop-blur-md">
             <button
               type="button"
               onClick={() => router.back()}
               aria-label="Go back"
-              className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white/92 backdrop-blur border border-border-soft text-charcoal cursor-pointer"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-border-soft text-charcoal cursor-pointer"
             >
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.7} />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.8} />
             </button>
-            <div className="flex items-center gap-2 pointer-events-auto">
+            <span className="text-sm font-bold text-charcoal">Product Details</span>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleSave}
                 aria-label={saved ? 'Remove from saved' : 'Save product'}
                 className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-full bg-white/92 backdrop-blur border border-border-soft cursor-pointer',
+                  'flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-border-soft cursor-pointer',
                   saved ? 'text-maroon' : 'text-charcoal'
                 )}
               >
-                <Heart className="h-4 w-4" strokeWidth={1.7} fill={saved ? 'currentColor' : 'none'} />
+                <Heart className="h-4 w-4" strokeWidth={1.8} fill={saved ? 'currentColor' : 'none'} />
               </button>
               <button
                 type="button"
                 onClick={() => void handleShare()}
                 aria-label="Share product"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/92 backdrop-blur border border-border-soft text-charcoal cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-border-soft text-charcoal cursor-pointer"
               >
-                <Share2 className="h-4 w-4" strokeWidth={1.7} />
+                <Share2 className="h-4 w-4" strokeWidth={1.8} />
               </button>
             </div>
           </div>
 
-          <ImageGalleryZoom images={product.images} productName={product.name} />
+          <div className="pt-16 md:pt-0">
+            <ImageGalleryZoom images={product.images} productName={product.name} />
+          </div>
         </div>
 
         {/* Overlapping White Detail Sheet (Matches Reference Screen 3) */}
@@ -198,16 +201,16 @@ export function ProductDetailView({ slug }: { slug: string }) {
           {/* Title Left + Price Right */}
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 space-y-1">
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold text-charcoal leading-[1.08] tracking-tight">
+              <h1 className="font-sans text-2xl sm:text-3xl font-bold text-charcoal leading-[1.15] tracking-[-0.025em]">
                 {product.name}
               </h1>
               <p className="text-xs text-ink-subtle font-mono">
                 Code: {product.sku}
               </p>
             </div>
-            <div className="shrink-0 text-right pt-1">
+            <div className="shrink-0 text-right pt-0.5">
               {showPrices && product.price !== null ? (
-                <p className="text-xl sm:text-2xl font-semibold text-charcoal tabular-nums">
+                <p className="text-xl sm:text-2xl font-bold text-charcoal tabular-nums">
                   {formatInrPrice(product.price)}
                 </p>
               ) : (

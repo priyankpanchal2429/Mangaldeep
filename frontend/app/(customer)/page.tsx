@@ -137,13 +137,13 @@ export default function CustomerHomePage() {
           </Link>
         </form>
 
-        {/* Dual Pill Toggle (Real DB Flags: Featured / New Arrivals — replaces Men/Women) */}
+        {/* Dual Pill Toggle matching reference Women / Men proportions */}
         <div className="grid grid-cols-2 gap-2.5 max-w-md md:mx-auto">
           <button
             type="button"
             onClick={() => setQuickTab('featured')}
             className={cn(
-              'h-10 rounded-full text-sm font-medium transition-colors duration-150 cursor-pointer',
+              'h-11 rounded-xl text-sm font-semibold transition-colors duration-150 cursor-pointer',
               quickTab === 'featured'
                 ? 'bg-maroon text-white'
                 : 'bg-ivory-deep text-charcoal hover:bg-champagne'
@@ -155,13 +155,13 @@ export default function CustomerHomePage() {
             type="button"
             onClick={() => setQuickTab('new_arrivals')}
             className={cn(
-              'h-10 rounded-full text-sm font-medium transition-colors duration-150 cursor-pointer',
+              'h-11 rounded-xl text-sm font-semibold transition-colors duration-150 cursor-pointer',
               quickTab === 'new_arrivals'
                 ? 'bg-maroon text-white'
                 : 'bg-ivory-deep text-charcoal hover:bg-champagne'
             )}
           >
-            New arrivals
+            New Arrivals
           </button>
         </div>
       </div>

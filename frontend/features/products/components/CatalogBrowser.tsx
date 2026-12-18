@@ -113,7 +113,7 @@ function CatalogBrowserInner() {
         </button>
 
         <div className="text-center md:text-left flex-1 min-w-0">
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-charcoal tracking-tight truncate">
+          <h1 className="font-sans text-xl sm:text-3xl font-bold text-charcoal tracking-[-0.025em] truncate">
             {heading}
           </h1>
           {meta && !isLoading && (

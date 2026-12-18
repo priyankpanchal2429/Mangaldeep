@@ -26,7 +26,7 @@ export class QrService {
       margin: 2,
       errorCorrectionLevel: 'H',
       color: {
-        dark: '#420A16',
+        dark: '#123524',
         light: '#FFFFFF',
       },
     });
@@ -41,7 +41,7 @@ export class QrService {
       margin: 2,
       errorCorrectionLevel: 'H',
       color: {
-        dark: '#420A16',
+        dark: '#123524',
         light: '#FFFFFF',
       },
     });
@@ -54,7 +54,7 @@ export class QrService {
       margin: 2,
       errorCorrectionLevel: 'H',
       color: {
-        dark: '#420A16',
+        dark: '#123524',
         light: '#FFFFFF',
       },
     });

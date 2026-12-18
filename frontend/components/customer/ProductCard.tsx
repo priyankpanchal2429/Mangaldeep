@@ -15,8 +15,9 @@ interface ProductCardProps {
 }
 
 /**
- * Clean editorial product card matching the mobile fashion catalog reference:
- * rounded-2xl photo, floating heart save button, single bottom-left tag, crisp 2-line footer.
+ * Exact reference product card:
+ * White rounded-2xl surface, soft #F3F6F4 portrait image, circular white heart top-right,
+ * clean white pill bottom-left, crisp sans product name + bold tabular price (no SKU clutter).
  */
 export function ProductCard({ product, showPrices }: ProductCardProps) {
   const cover = product.images[0]?.url;
@@ -33,27 +34,30 @@ export function ProductCard({ product, showPrices }: ProductCardProps) {
 
   const tagLabel =
     product.availability === 'out_of_stock'
-      ? 'Out of stock'
+      ? 'Sold Out'
       : product.newArrival
-      ? 'New in'
+      ? 'New In'
       : product.featured
-      ? 'Featured'
+      ? 'Best Seller'
       : product.popular
-      ? 'Popular'
+      ? 'Trending'
       : null;
 
   return (
-    <Link href={`/products/${product.slug}`} className="group block space-y-2.5">
-      <div className="relative aspect-[3/4] w-full rounded-2xl bg-ivory-deep overflow-hidden border border-border-soft">
+    <Link
+      href={`/products/${product.slug}`}
+      className="group block rounded-2xl bg-white border border-border-soft p-2 transition-colors duration-150 hover:border-border-strong"
+    >
+      <div className="relative aspect-[3/4] w-full rounded-xl bg-ivory-deep overflow-hidden">
         {cover ? (
           <img
             src={cover}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-top"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-maroon/25">
+          <div className="flex h-full w-full items-center justify-center text-maroon/20">
             <ImageIcon className="h-9 w-9" strokeWidth={1.3} />
           </div>
         )}
@@ -64,24 +68,20 @@ export function ProductCard({ product, showPrices }: ProductCardProps) {
           aria-label={saved ? `Remove ${product.name} from saved` : `Save ${product.name}`}
           aria-pressed={saved}
           className={cn(
-            'absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/92 backdrop-blur border border-border-soft transition-colors duration-150 cursor-pointer',
+            'absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm transition-colors duration-150 cursor-pointer',
             saved ? 'text-maroon' : 'text-charcoal hover:text-maroon'
           )}
         >
-          <Heart
-            className="h-4 w-4"
-            strokeWidth={1.6}
-            fill={saved ? 'currentColor' : 'none'}
-          />
+          <Heart className="h-4 w-4" strokeWidth={1.7} fill={saved ? 'currentColor' : 'none'} />
         </button>
 
         {tagLabel && (
           <span
             className={cn(
-              'absolute bottom-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium',
+              'absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm',
               product.availability === 'out_of_stock'
-                ? 'bg-charcoal/85 text-white'
-                : 'bg-white/95 text-charcoal'
+                ? 'bg-charcoal text-white'
+                : 'bg-white text-charcoal'
             )}
           >
             {tagLabel}
@@ -89,20 +89,17 @@ export function ProductCard({ product, showPrices }: ProductCardProps) {
         )}
       </div>
 
-      <div className="px-0.5 space-y-0.5">
-        <h3 className="text-[13px] sm:text-sm font-medium text-charcoal leading-snug line-clamp-1 group-hover:text-maroon transition-colors duration-150">
+      <div className="px-1 pt-2.5 pb-1 space-y-1">
+        <h3 className="text-[13px] font-medium text-charcoal leading-snug line-clamp-1 group-hover:text-maroon transition-colors">
           {product.name}
         </h3>
-        <div className="flex items-center justify-between gap-2">
-          {showPrices && product.price !== null ? (
-            <span className="text-[13px] sm:text-sm font-semibold text-charcoal tabular-nums">
-              {formatInrPrice(product.price)}
-            </span>
-          ) : (
-            <span className="text-xs text-ink-muted">Inquire for price</span>
-          )}
-          <span className="font-mono text-[10px] text-ink-subtle truncate">{product.sku}</span>
-        </div>
+        {showPrices && product.price !== null ? (
+          <p className="text-[14px] font-bold text-charcoal tabular-nums">
+            {formatInrPrice(product.price)}
+          </p>
+        ) : (
+          <p className="text-xs font-medium text-ink-muted">Inquire for price</p>
+        )}
       </div>
     </Link>
   );

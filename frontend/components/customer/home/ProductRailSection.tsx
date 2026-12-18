@@ -26,7 +26,7 @@ export function ProductRailSection({
   return (
     <section className="mx-auto max-w-7xl px-4 sm:px-6 py-4 sm:py-6">
       <div className="flex items-center justify-between gap-4 mb-4">
-        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-charcoal tracking-tight">
+        <h2 className="font-sans text-lg sm:text-xl font-bold text-charcoal tracking-[-0.02em]">
           {section.title}
         </h2>
         <Link

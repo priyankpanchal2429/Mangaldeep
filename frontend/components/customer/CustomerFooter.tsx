@@ -20,7 +20,7 @@ export function CustomerFooter({
     <footer className="border-t border-border-soft bg-white text-charcoal pb-24 md:pb-0">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="space-y-2.5">
-          <h3 className="font-display text-3xl font-semibold tracking-tight text-maroon">
+          <h3 className="font-sans text-2xl font-extrabold tracking-[-0.04em] text-maroon lowercase">
             {companyName}
           </h3>
           <p className="text-sm text-ink-muted leading-relaxed max-w-sm">
