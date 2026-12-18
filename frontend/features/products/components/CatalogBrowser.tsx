@@ -7,17 +7,11 @@ import { useCategories } from '@/features/categories/hooks';
 import { useProducts } from '@/features/products/hooks';
 import { useSettings } from '@/features/settings/hooks';
 import { ProductCard } from '@/components/customer/ProductCard';
-import { Button, EmptyState, Modal, ProductCardSkeleton } from '@/components/ui';
-import { AVAILABILITY_META, PRODUCT_SORT_OPTIONS } from '@/lib/constants';
+import { FilterSortSheet } from '@/components/customer/FilterSortSheet';
+import { Button, EmptyState, ProductCardSkeleton } from '@/components/ui';
+import { PRODUCT_SORT_OPTIONS } from '@/lib/constants';
 import { AvailabilityStatus } from '@/types';
 import { cn } from '@/lib/cn';
-
-const AVAILABILITY_OPTIONS: Array<{ value: '' | AvailabilityStatus; label: string }> = [
-  { value: '', label: 'Any availability' },
-  { value: 'in_stock', label: AVAILABILITY_META.in_stock.label },
-  { value: 'low_stock', label: AVAILABILITY_META.low_stock.label },
-  { value: 'made_to_order', label: AVAILABILITY_META.made_to_order.label },
-];
 
 function CatalogBrowserInner() {
   const router = useRouter();
@@ -263,72 +257,23 @@ function CatalogBrowserInner() {
         </div>
       )}
 
-      {/* Filter & Sort Bottom Sheet Modal */}
-      <Modal
+      {/* Filter & Sort Bottom Sheet */}
+      <FilterSortSheet
         open={filterSheetOpen}
+        sort={sort}
+        sortOptions={sortOptions}
+        availability={availability}
+        onSelectSort={(nextSort) => {
+          setSort(nextSort);
+          setPage(1);
+        }}
+        onSelectAvailability={(nextAvail) => {
+          setAvailability(nextAvail);
+          setPage(1);
+        }}
+        onReset={clearAllFilters}
         onClose={() => setFilterSheetOpen(false)}
-        title="Filter & sort"
-        maxWidth="md"
-      >
-        <div className="space-y-6">
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-medium text-ink-muted">Sort by</h3>
-            <div className="flex flex-wrap gap-2">
-              {sortOptions.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => {
-                    setSort(opt.value);
-                    setPage(1);
-                  }}
-                  className={cn(
-                    'rounded-full px-4 py-2 text-xs font-medium transition-colors duration-150 cursor-pointer',
-                    sort === opt.value
-                      ? 'bg-maroon text-white'
-                      : 'bg-ivory-deep text-charcoal hover:bg-champagne'
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-medium text-ink-muted">Availability</h3>
-            <div className="flex flex-wrap gap-2">
-              {AVAILABILITY_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value || 'any'}
-                  type="button"
-                  onClick={() => {
-                    setAvailability(opt.value);
-                    setPage(1);
-                  }}
-                  className={cn(
-                    'rounded-full px-4 py-2 text-xs font-medium transition-colors duration-150 cursor-pointer',
-                    availability === opt.value
-                      ? 'bg-maroon text-white'
-                      : 'bg-ivory-deep text-charcoal hover:bg-champagne'
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 pt-2 border-t border-border-soft">
-            <Button variant="ghost" className="flex-1" onClick={clearAllFilters}>
-              Reset all
-            </Button>
-            <Button className="flex-1" onClick={() => setFilterSheetOpen(false)}>
-              Show results
-            </Button>
-          </div>
-        </div>
-      </Modal>
+      />
     </div>
   );
 }

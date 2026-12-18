@@ -1,0 +1,158 @@
+'use client';
+
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
+import { AvailabilityStatus } from '@/types';
+import { AVAILABILITY_META } from '@/lib/constants';
+import { cn } from '@/lib/cn';
+
+interface SortOption {
+  value: string;
+  label: string;
+}
+
+interface FilterSortSheetProps {
+  open: boolean;
+  sort: string;
+  sortOptions: readonly SortOption[];
+  availability: '' | AvailabilityStatus;
+  onSelectSort: (sort: string) => void;
+  onSelectAvailability: (availability: '' | AvailabilityStatus) => void;
+  onReset: () => void;
+  onClose: () => void;
+}
+
+const AVAILABILITY_OPTIONS: Array<{ value: '' | AvailabilityStatus; label: string }> = [
+  { value: '', label: 'Any availability' },
+  { value: 'in_stock', label: AVAILABILITY_META.in_stock.label },
+  { value: 'low_stock', label: AVAILABILITY_META.low_stock.label },
+  { value: 'made_to_order', label: AVAILABILITY_META.made_to_order.label },
+];
+
+/**
+ * Accessible bottom sheet (mobile) / centered dialog (desktop) for sorting
+ * and availability filtering, portaled to document.body to avoid stacking-context clipping.
+ */
+export function FilterSortSheet({
+  open,
+  sort,
+  sortOptions,
+  availability,
+  onSelectSort,
+  onSelectAvailability,
+  onReset,
+  onClose,
+}: FilterSortSheetProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  if (!open || typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/55 backdrop-blur-xs md:items-center md:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="filter-sort-title"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md space-y-5 rounded-t-3xl border border-border-soft bg-white p-5 text-charcoal shadow-2xl sm:p-6 md:rounded-3xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="filter-sort-title" className="text-lg font-extrabold">
+            Filter &amp; Sort Collection
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close filters"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border-soft bg-ivory-deep text-charcoal hover:bg-champagne cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon"
+          >
+            <X className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div>
+          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+            Sort By
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {sortOptions.map((option) => {
+              const selected = sort === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => onSelectSort(option.value)}
+                  aria-pressed={selected}
+                  className={cn(
+                    'min-h-11 rounded-xl border px-4 text-xs font-bold transition-colors cursor-pointer sm:text-sm',
+                    selected
+                      ? 'border-maroon bg-maroon text-white'
+                      : 'border-border-soft bg-ivory-deep text-charcoal hover:bg-champagne'
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+            Availability
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {AVAILABILITY_OPTIONS.map((option) => {
+              const selected = availability === option.value;
+              return (
+                <button
+                  key={option.value || 'any'}
+                  type="button"
+                  onClick={() => onSelectAvailability(option.value)}
+                  aria-pressed={selected}
+                  className={cn(
+                    'min-h-11 rounded-full border px-4 text-xs font-bold transition-colors cursor-pointer sm:text-sm',
+                    selected
+                      ? 'border-maroon bg-maroon text-white'
+                      : 'border-border-soft bg-ivory-deep text-charcoal hover:bg-champagne'
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 pt-1">
+          <button
+            type="button"
+            onClick={onReset}
+            className="min-h-12 rounded-full border border-border-strong px-5 text-sm font-bold text-charcoal hover:bg-ivory-deep cursor-pointer"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-12 flex-1 rounded-full bg-maroon text-sm font-extrabold text-white shadow-md transition-opacity hover:opacity-95 cursor-pointer"
+          >
+            Show Matching Outfits
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}

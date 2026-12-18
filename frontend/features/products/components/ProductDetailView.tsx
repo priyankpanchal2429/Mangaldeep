@@ -35,7 +35,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
   if (isLoading) {
     return (
       <div className="mx-auto max-w-6xl md:px-6 md:py-10 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-        <Skeleton className="aspect-[3/4] w-full md:rounded-3xl" />
+        <Skeleton className="aspect-[3/3.6] w-full md:rounded-3xl" />
         <div className="px-4 md:px-0 space-y-4">
           <Skeleton className="h-4 w-28" />
           <Skeleton className="h-10 w-4/5" />
@@ -140,50 +140,54 @@ export function ProductDetailView({ slug }: { slug: string }) {
         </div>
       </div>
 
-      {/* Main Split (Mobile: edge-to-edge image + overlapping rounded-t-3xl sheet) */}
+      {/* Main Split (Mobile: edge-to-edge swipe gallery + overlapping rounded-t-3xl sheet) */}
       <div className="mx-auto max-w-6xl md:px-6 grid grid-cols-1 md:grid-cols-2 md:gap-10 lg:gap-14 items-start">
-        <div className="relative">
-          {/* Mobile Top Bar matching reference screen 3 */}
-          <div className="md:hidden fixed top-0 inset-x-0 z-30 flex items-center justify-between px-4 py-3 bg-ivory-deep/85 backdrop-blur-md">
-            <button
-              type="button"
-              onClick={() => router.back()}
-              aria-label="Go back"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-border-soft text-charcoal cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.8} />
-            </button>
-            <span className="text-sm font-bold text-charcoal">Product Details</span>
-            <div className="flex items-center gap-2">
+        <ImageGalleryZoom
+          images={product.images}
+          productName={product.name}
+          overlayTop={
+            <div className="md:hidden absolute top-3 left-3 right-3 z-20 flex items-center justify-between">
               <button
                 type="button"
-                onClick={handleSave}
-                aria-label={saved ? 'Remove from saved' : 'Save product'}
-                className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-border-soft cursor-pointer',
-                  saved ? 'text-maroon' : 'text-charcoal'
-                )}
+                onClick={() => router.back()}
+                aria-label="Back to catalog"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-charcoal shadow-sm cursor-pointer"
               >
-                <Heart className="h-4 w-4" strokeWidth={1.8} fill={saved ? 'currentColor' : 'none'} />
+                <ArrowLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                onClick={() => void handleShare()}
-                aria-label="Share product"
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-border-soft text-charcoal cursor-pointer"
-              >
-                <Share2 className="h-4 w-4" strokeWidth={1.8} />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleShare()}
+                  aria-label={`Share ${product.name}`}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-charcoal shadow-sm cursor-pointer"
+                >
+                  <Share2 className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  aria-pressed={saved}
+                  aria-label={`${saved ? 'Remove' : 'Save'} ${product.name}`}
+                  className={cn(
+                    'flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow-sm cursor-pointer',
+                    saved ? 'text-maroon' : 'text-charcoal'
+                  )}
+                >
+                  <Heart
+                    className="h-[18px] w-[18px]"
+                    strokeWidth={2.1}
+                    fill={saved ? 'currentColor' : 'none'}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
             </div>
-          </div>
+          }
+        />
 
-          <div className="pt-16 md:pt-0">
-            <ImageGalleryZoom images={product.images} productName={product.name} />
-          </div>
-        </div>
-
-        {/* Overlapping White Detail Sheet (Matches Reference Screen 3) */}
-        <div className="relative z-10 -mt-7 md:mt-0 rounded-t-3xl md:rounded-3xl bg-white md:border md:border-border-soft px-5 pt-6 pb-8 md:p-8 space-y-6 md:sticky md:top-24">
+        {/* Overlapping White Detail Sheet */}
+        <div className="relative z-10 -mt-6 md:mt-0 rounded-t-3xl md:rounded-3xl bg-white md:border md:border-border-soft px-5 pt-6 pb-8 md:p-8 space-y-5 md:sticky md:top-24">
           {/* Meta row: Category / Status dot (NO fake star reviews) */}
           <div className="flex items-center justify-between gap-2 text-xs">
             <Link
