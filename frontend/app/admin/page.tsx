@@ -74,7 +74,7 @@ export default function AdminDashboardPage() {
 
           <Link
             href="/admin/products"
-            className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-white px-5 text-sm font-extrabold text-[#8B1E24] transition-opacity hover:opacity-95 lg:w-fit lg:px-6"
+            className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-white px-5 text-sm font-extrabold text-[#C81E1E] transition-opacity hover:opacity-95 lg:w-fit lg:px-6"
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
             Add New Product

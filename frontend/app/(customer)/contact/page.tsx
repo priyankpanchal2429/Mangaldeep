@@ -47,7 +47,7 @@ export default function ContactPage() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-extrabold text-[#8B1E24] transition-opacity hover:opacity-95"
+              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-extrabold text-[#C81E1E] transition-opacity hover:opacity-95"
             >
               <MessageCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
               <span>WhatsApp</span>

@@ -3,18 +3,18 @@
 :root {
   --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --ivory-deep: #FCF7F7;
-  --champagne: #F7E6E7;
-  --border-soft: #E5CFD1;
-  --border-strong: #D6B7BA;
+  --ivory-deep: #FDF7F7;
+  --champagne: #FBEAEA;
+  --border-soft: #EED3D3;
+  --border-strong: #DFB5B5;
 
-  --maroon: #8B1E24;
-  --maroon-dark: #6D1318;
-  --maroon-soft: #A92B3D;
+  --maroon: #C81E1E;
+  --maroon-dark: #9B1515;
+  --maroon-soft: #DC3535;
 
-  --gold: #B02E42;
-  --gold-dark: #8B1E24;
-  --gold-light: #F2D8DC;
+  --gold: #D13434;
+  --gold-dark: #C81E1E;
+  --gold-light: #F7D4D4;
 
   --charcoal: #1F1113;
   --ink-muted: #5C4144;
@@ -33,12 +33,12 @@ html.dark {
   --border-soft: #4A2F33;
   --border-strong: #613D42;
 
-  --maroon: #D93842;
-  --maroon-dark: #C42B35;
-  --maroon-soft: #FF949B;
+  --maroon: #E03A3A;
+  --maroon-dark: #B51C1C;
+  --maroon-soft: #FF9999;
 
-  --gold: #D93842;
-  --gold-dark: #C42B35;
+  --gold: #E03A3A;
+  --gold-dark: #B51C1C;
   --gold-light: #4A2F33;
 
   --charcoal: #FDF6F6;

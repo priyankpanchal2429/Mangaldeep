@@ -140,7 +140,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   className={cn(
                     'flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm transition-colors duration-150',
                     active
-                      ? 'bg-white font-bold text-[#8B1E24]'
+                      ? 'bg-white font-bold text-[#C81E1E]'
                       : 'font-medium text-white/84 hover:bg-white/10 hover:text-white'
                   )}
                 >

@@ -4,7 +4,7 @@
  */
 const COLOR_SWATCH_MAP: Record<string, string> = {
   red: '#991B1B',
-  crimson: '#8B1E2D',
+  crimson: '#C81E1E',
   'crimson red': '#991B1B',
   maroon: '#6B141A',
   wine: '#7F1D3A',
@@ -48,5 +48,5 @@ export function resolveColorSwatch(colorName: string): string {
   for (const [name, hex] of Object.entries(COLOR_SWATCH_MAP)) {
     if (key.includes(name)) return hex;
   }
-  return '#8B1E2D';
+  return '#C81E1E';
 }

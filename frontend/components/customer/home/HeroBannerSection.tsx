@@ -137,7 +137,7 @@ export function HeroBannerSection({
                   }
                 >
                   <div>
-                    <span className="inline-flex w-fit items-center rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#8B1E24] shadow-2xs">
+                    <span className="inline-flex w-fit items-center rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#C81E1E] shadow-2xs">
                       {card.pill}
                     </span>
                     <h2 className="mt-1.5 font-sans text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-charcoal line-clamp-2 sm:text-lg">
