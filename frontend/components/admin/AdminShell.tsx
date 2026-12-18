@@ -266,7 +266,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-2 sm:px-6 lg:p-8 lg:pb-8">
+        <main
+          key={pathname}
+          className="md-page-enter mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-2 sm:px-6 lg:p-8 lg:pb-8"
+        >
           {children}
         </main>
       </div>

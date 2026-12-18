@@ -7,6 +7,7 @@ import { ThemeProvider } from './ThemeProvider';
 import { CatalogSyncWatcher } from './CatalogSyncWatcher';
 import { OfflineBanner } from './OfflineBanner';
 import { ServiceWorkerRegistrar } from './ServiceWorkerRegistrar';
+import { TopProgressBar } from './TopProgressBar';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -29,6 +30,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
           <OfflineBanner />
+          <TopProgressBar />
           <CatalogSyncWatcher />
           <ServiceWorkerRegistrar />
           {children}
