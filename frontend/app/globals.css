@@ -88,8 +88,10 @@ html.dark {
 html {
   background-color: var(--bg);
   color: var(--charcoal);
+  scroll-behavior: smooth;
   touch-action: manipulation;
   overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 body {
@@ -100,6 +102,7 @@ body {
   overflow-x: clip;
   touch-action: manipulation;
   overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
@@ -118,6 +121,7 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 ::-webkit-scrollbar {
@@ -185,6 +189,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   body {
     transition: none;
   }
