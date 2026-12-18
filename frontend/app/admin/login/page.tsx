@@ -30,13 +30,16 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setFormError(null);
 
-    if (username.trim().length < 3 || password.length === 0) {
+    const cleanUsername = username.trim();
+    const cleanPassword = password.trim();
+
+    if (cleanUsername.length < 3 || cleanPassword.length === 0) {
       setFormError('Please enter both your admin username and password.');
       return;
     }
 
     try {
-      await loginMutation.mutateAsync({ username: username.trim(), password });
+      await loginMutation.mutateAsync({ username: cleanUsername, password: cleanPassword });
       toast.success('Signed in to Mangaldeep Admin');
       router.replace('/admin');
     } catch (err) {
