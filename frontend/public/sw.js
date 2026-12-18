@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'mangaldeep-v6';
+const CACHE_VERSION = 'mangaldeep-v7';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
@@ -30,6 +30,7 @@ self.addEventListener('activate', (event) => {
 function shouldBypassCache(url, request) {
   if (request.method !== 'GET') return true;
   if (url.pathname.startsWith('/admin')) return true;
+  if (url.pathname.startsWith('/_next/')) return true;
   if (url.pathname.startsWith('/api/auth')) return true;
   if (url.pathname.startsWith('/api/dashboard')) return true;
   if (url.pathname.startsWith('/api/qr')) return true;

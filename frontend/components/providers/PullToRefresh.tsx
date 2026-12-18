@@ -120,11 +120,18 @@ export function PullToRefresh() {
       try {
         // Also check for a newer deployed service worker while refreshing live API data
         if ('serviceWorker' in navigator) {
-          void navigator.serviceWorker
+          await navigator.serviceWorker
             .getRegistration('/')
             .then((reg) => reg?.update())
             .catch(() => undefined);
         }
+
+        // On /admin, pulling down also reloads the page so newly deployed UI changes always appear
+        if (window.location.pathname.startsWith('/admin')) {
+          window.location.reload();
+          return;
+        }
+
         await queryClient.invalidateQueries();
         await queryClient.refetchQueries({ type: 'active' });
       } finally {

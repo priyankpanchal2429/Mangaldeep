@@ -4,6 +4,12 @@ const backendOrigin = (process.env.BACKEND_API_URL || 'http://localhost:5000').r
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    staleTimes: {
+      dynamic: 0,
+      static: 30,
+    },
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'res.cloudinary.com' },
@@ -30,9 +36,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/admin',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+      {
         source: '/admin/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
         ],
       },
