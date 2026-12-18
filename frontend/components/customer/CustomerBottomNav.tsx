@@ -39,8 +39,8 @@ export function CustomerBottomNav({ whatsappUrl }: { whatsappUrl: string }) {
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative flex h-11 w-12 items-center justify-center rounded-full transition-colors duration-150',
-                active ? 'bg-maroon text-white' : 'text-charcoal hover:bg-ivory-deep'
+                'relative flex h-11 w-12 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 ease-out active:scale-90',
+                active ? 'bg-maroon text-white scale-[1.03]' : 'text-charcoal hover:bg-ivory-deep'
               )}
             >
               <Icon className="h-5 w-5" strokeWidth={1.9} />
@@ -63,7 +63,7 @@ export function CustomerBottomNav({ whatsappUrl }: { whatsappUrl: string }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
-          className="flex h-11 w-12 items-center justify-center rounded-full text-charcoal transition-colors duration-150 hover:bg-ivory-deep"
+          className="flex h-11 w-12 items-center justify-center rounded-full text-charcoal transition-[background-color,color,transform] duration-200 ease-out hover:bg-ivory-deep active:scale-90"
         >
           <MessageCircle className="h-5 w-5" strokeWidth={1.9} />
         </a>
