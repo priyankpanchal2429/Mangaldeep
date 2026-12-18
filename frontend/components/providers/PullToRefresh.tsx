@@ -79,7 +79,7 @@ export function PullToRefresh() {
 
       // Ignore upward scrolls or primarily horizontal carousel swipes
       if (!pullingRef.current) {
-        if (dy <= 6 || dx > dy) return;
+        if (dy <= 10 || dx > dy) return;
         pullingRef.current = true;
       }
 
