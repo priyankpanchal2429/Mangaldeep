@@ -2,20 +2,10 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ChevronRight, Facebook, Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Facebook, Instagram, MessageCircle, Phone } from 'lucide-react';
 import { WebsiteSettings } from '@/types';
 import { BrandLogo } from '@/components/ui';
-
-function formatDisplayPhone(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) {
-    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
-  }
-  if (digits.length === 10) {
-    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
-  }
-  return raw;
-}
+import { formatDisplayPhone } from '@/lib/formatters';
 
 /**
  * App-style bottom section replacing the traditional multi-column website footer.
@@ -91,8 +81,8 @@ export function CustomerFooter({
                 href="/contact"
                 className="inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border-soft bg-ivory-deep text-[13px] font-bold text-charcoal transition-colors hover:bg-champagne"
               >
-                <MapPin className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-                <span>Store Info</span>
+                <Phone className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                <span>Contact</span>
               </Link>
             )}
 
@@ -107,24 +97,6 @@ export function CustomerFooter({
             </a>
           </div>
         </div>
-
-        <Link
-          href="/contact"
-          className="flex items-center justify-between gap-3 rounded-[20px] border border-border-soft bg-surface px-4 py-3 shadow-soft transition-colors hover:border-border-strong"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-champagne text-maroon">
-              <MapPin className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[13px] font-bold text-charcoal">Store Contact &amp; Info</p>
-              <p className="truncate text-[11px] font-medium text-ink-muted tabular-nums">
-                {displayPhone || settings?.address || 'View hours & location'}
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={2} aria-hidden="true" />
-        </Link>
       </div>
 
       {/* Desktop Clean Single-Row Store Strip */}
