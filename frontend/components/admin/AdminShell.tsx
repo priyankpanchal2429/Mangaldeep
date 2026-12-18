@@ -92,10 +92,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col bg-maroon-dark text-white">
       <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
         <div>
-          <p className="font-sans text-2xl font-extrabold tracking-[-0.04em] text-white lowercase">
+          <p className="font-sans text-2xl font-extrabold tracking-[-0.04em] text-white lowercase leading-none">
             {brandName}
           </p>
-          <p className="text-[11px] text-gold-light">Admin studio</p>
+          <p className="text-[10px] text-gold-light text-right mt-0.5">by Ankit Patel</p>
         </div>
         <button
           type="button"
@@ -188,7 +188,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <span className="block font-sans text-lg font-extrabold tracking-[-0.04em] text-maroon leading-none lowercase truncate">
                 {brandName}
               </span>
-              <span className="block text-[10px] font-medium text-ink-muted">Admin studio</span>
+              <span className="block text-[10px] font-medium text-ink-muted text-right leading-tight">
+                by Ankit Patel
+              </span>
             </div>
           </div>
 

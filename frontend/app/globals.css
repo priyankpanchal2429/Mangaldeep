@@ -1,53 +1,52 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Exact Reference Palette: Crisp White + Soft Sage + Deep Forest Green */
+  /* Crisp White + Soft Rose + Rich Crimson Red (Both Customer & Admin) */
   --color-ivory: #FFFFFF;
-  --color-ivory-deep: #F3F6F4;
-  --color-champagne: #E2EBE6;
-  --color-border-soft: #E6ECE8;
-  --color-border-strong: #CBD6CF;
+  --color-ivory-deep: #FAF5F6;
+  --color-champagne: #F5E6E8;
+  --color-border-soft: #EFE5E7;
+  --color-border-strong: #DECBD0;
 
-  --color-maroon: #123524;
-  --color-maroon-dark: #0B2418;
-  --color-maroon-soft: #1F4D36;
+  --color-maroon: #8B1E2D;
+  --color-maroon-dark: #5E121D;
+  --color-maroon-soft: #A92B3D;
 
-  --color-gold: #2E6B4B;
-  --color-gold-dark: #1F4D36;
-  --color-gold-light: #D7E5DD;
+  --color-gold: #B02E42;
+  --color-gold-dark: #8B1E2D;
+  --color-gold-light: #F2D8DC;
 
-  --color-charcoal: #141A16;
-  --color-ink-muted: #66706A;
-  --color-ink-subtle: #8B958F;
+  --color-charcoal: #1A1415;
+  --color-ink-muted: #6E6264;
+  --color-ink-subtle: #948789;
 
   --color-success: #166534;
   --color-warning: #A16207;
   --color-danger: #B91C1C;
 
-  /* Single crisp geometric sans font matching the reference (NO circular var, NO serif) */
+  /* Single crisp geometric sans font */
   --font-serif: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --radius-card: 1rem;
-  --shadow-soft: 0 2px 12px rgba(20, 26, 22, 0.04);
-  --shadow-dock: 0 12px 32px rgba(20, 26, 22, 0.12), 0 2px 8px rgba(20, 26, 22, 0.05);
-  --shadow-elevated: 0 16px 40px rgba(20, 26, 22, 0.09);
+  --shadow-soft: 0 2px 12px rgba(26, 20, 21, 0.04);
+  --shadow-dock: 0 12px 32px rgba(26, 20, 21, 0.12), 0 2px 8px rgba(26, 20, 21, 0.05);
+  --shadow-elevated: 0 16px 40px rgba(26, 20, 21, 0.09);
 }
 
 html {
   background-color: #FFFFFF;
-  color: #141A16;
+  color: #1A1415;
 }
 
 body {
   font-family: var(--font-sans);
   background-color: #FFFFFF;
-  color: #141A16;
+  color: #1A1415;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Force clean bold geometric sans anywhere font-display is used */
 .font-display {
   font-family: var(--font-sans);
   letter-spacing: -0.025em;
@@ -73,11 +72,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD6CF;
+  background: #DECBD0;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #123524;
+  background: #8B1E2D;
 }
 
 @media (prefers-reduced-motion: reduce) {

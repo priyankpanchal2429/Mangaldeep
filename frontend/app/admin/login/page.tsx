@@ -54,10 +54,12 @@ export default function AdminLoginPage() {
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 border border-white/15">
             <Lock className="h-5 w-5 text-white" strokeWidth={1.7} />
           </div>
-          <h1 className="font-sans text-3xl font-extrabold tracking-[-0.04em] lowercase">
-            mangaldeep
-          </h1>
-          <p className="mt-1 text-xs text-gold-light">Admin studio</p>
+          <div className="inline-block">
+            <h1 className="font-sans text-3xl font-extrabold tracking-[-0.04em] lowercase leading-none">
+              mangaldeep
+            </h1>
+            <p className="mt-1 text-[11px] text-gold-light text-right">by Ankit Patel</p>
+          </div>
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="p-7 space-y-4">

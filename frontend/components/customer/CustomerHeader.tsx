@@ -39,9 +39,14 @@ export function CustomerHeader({
               className="h-8 w-8 rounded-full object-cover border border-border-soft"
             />
           )}
-          <span className="font-sans text-[23px] sm:text-2xl font-extrabold leading-none tracking-[-0.045em] text-maroon truncate lowercase">
-            {companyName}
-          </span>
+          <div className="min-w-0 leading-none">
+            <span className="block font-sans text-[22px] sm:text-2xl font-extrabold leading-none tracking-[-0.045em] text-maroon truncate lowercase">
+              {companyName}
+            </span>
+            <span className="block text-[10px] font-medium text-ink-muted mt-0.5 text-right truncate">
+              by Ankit Patel
+            </span>
+          </div>
         </Link>
 
         <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">

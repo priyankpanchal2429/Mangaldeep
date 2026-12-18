@@ -35,7 +35,7 @@ export function HeroBannerSection({
       {loading ? (
         <Skeleton className="h-[220px] sm:h-[320px] w-full rounded-2xl" />
       ) : activeHero ? (
-        <div className="relative overflow-hidden rounded-2xl bg-[#E2EBE6] min-h-[210px] sm:min-h-[300px] lg:min-h-[340px] flex items-stretch">
+        <div className="relative overflow-hidden rounded-2xl bg-[#F5E6E8] min-h-[210px] sm:min-h-[300px] lg:min-h-[340px] flex items-stretch">
           {/* Left Copy Column */}
           <div className="relative z-10 flex flex-col justify-center p-5 sm:p-10 lg:p-12 w-[62%] sm:w-[55%]">
             <span className="inline-flex w-fit items-center rounded-full bg-white px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold text-charcoal mb-2.5">
@@ -66,7 +66,7 @@ export function HeroBannerSection({
               alt={activeHero.title}
               className="h-full w-full object-cover object-top"
             />
-            <div className="absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#E2EBE6] to-transparent" />
+            <div className="absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#F5E6E8] to-transparent" />
           </div>
 
           {banners.length > 1 && (
@@ -104,7 +104,7 @@ export function HeroBannerSection({
           )}
         </div>
       ) : (
-        <div className="rounded-2xl bg-[#E2EBE6] px-6 py-10 sm:py-14 flex flex-col items-start gap-3">
+        <div className="rounded-2xl bg-[#F5E6E8] px-6 py-10 sm:py-14 flex flex-col items-start gap-3">
           <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-charcoal">
             New In • {companyName}
           </span>
