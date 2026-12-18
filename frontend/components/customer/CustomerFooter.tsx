@@ -156,10 +156,23 @@ export function CustomerFooter({
         </div>
       </div>
 
-      <p className="mt-3.5 text-center text-[11px] font-medium text-ink-muted tabular-nums">
-        {companyName} · by Ankit Patel · © {new Date().getFullYear()} · v
-        {process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'}
-      </p>
+      <div className="mt-4 flex flex-col items-center gap-1.5 text-center text-[11px] font-medium text-ink-muted tabular-nums">
+        <p>
+          {companyName} · © {new Date().getFullYear()} · v
+          {process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span>Design and Developed by Priyank Panchal</span>
+          <a
+            href="tel:+919737889992"
+            aria-label="Call Priyank Panchal"
+            className="inline-flex h-6 items-center gap-1 rounded-full border border-border-soft bg-surface px-2.5 text-[10.5px] font-bold text-maroon transition-colors hover:border-maroon/40 hover:bg-champagne/40"
+          >
+            <Phone className="h-3 w-3" strokeWidth={2.2} aria-hidden="true" />
+            <span>Call</span>
+          </a>
+        </div>
+      </div>
     </footer>
   );
 }
