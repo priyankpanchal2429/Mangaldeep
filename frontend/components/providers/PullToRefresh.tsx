@@ -57,6 +57,14 @@ export function PullToRefresh() {
 
     const handleTouchMove = (e: TouchEvent) => {
       if (refreshingRef.current || startYRef.current === null || startXRef.current === null) return;
+      if (e.touches.length !== 1) {
+        startYRef.current = null;
+        startXRef.current = null;
+        pullingRef.current = false;
+        pullYRef.current = 0;
+        setPullY(0);
+        return;
+      }
       if (window.scrollY > 0) {
         startYRef.current = null;
         startXRef.current = null;
