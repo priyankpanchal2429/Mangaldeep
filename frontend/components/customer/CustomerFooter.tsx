@@ -2,9 +2,29 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { MessageCircle } from 'lucide-react';
+import { Facebook, Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { WebsiteSettings } from '@/types';
 import { BrandLogo } from '@/components/ui';
+
+function formatDisplayPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return raw;
+}
+
+const EXPLORE_LINKS = [
+  { href: '/products', label: 'Full collection' },
+  { href: '/categories', label: 'Categories' },
+  { href: '/products?featured=true', label: 'Featured' },
+  { href: '/products?newArrival=true', label: 'New arrivals' },
+  { href: '/saved', label: 'Saved pieces' },
+  { href: '/contact', label: 'Contact' },
+];
 
 export function CustomerFooter({
   companyName,
@@ -17,83 +37,118 @@ export function CustomerFooter({
   whatsappUrl: string;
   settings?: WebsiteSettings;
 }) {
+  const displayPhone = phone ? formatDisplayPhone(phone) : '';
+
   return (
-    <footer className="border-t border-border-soft bg-surface text-charcoal pb-24 md:pb-0">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="space-y-2.5">
+    <footer className="border-t border-border-soft bg-surface pb-24 text-charcoal md:pb-0">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-5 py-7 sm:px-6 md:grid-cols-[1.3fr_1fr_1.1fr] md:gap-8 md:py-10">
+        {/* Brand */}
+        <div>
           <BrandLogo name={companyName} logoUrl={settings?.logo?.url} size="md" />
-          <p className="text-sm text-ink-muted leading-relaxed max-w-sm">
+          <p className="mt-2.5 max-w-sm text-[13px] leading-relaxed text-ink-muted">
             {settings?.description ||
-              'Curated Indian traditional wear — sarees, chaniya choli, blouses, dupattas, lehengas, and ethnic accessories.'}
+              'Curated Indian traditional wear — sarees, chaniya choli, blouses, dupattas, lehengas & accessories.'}
           </p>
         </div>
 
-        <div className="space-y-3">
-          <h4 className="text-xs font-medium text-charcoal">Explore</h4>
-          <ul className="space-y-2 text-sm text-ink-muted">
-            <li><Link href="/products" className="hover:text-maroon transition-colors">Full collection</Link></li>
-            <li><Link href="/categories" className="hover:text-maroon transition-colors">Categories</Link></li>
-            <li><Link href="/products?featured=true" className="hover:text-maroon transition-colors">Featured pieces</Link></li>
-            <li><Link href="/products?newArrival=true" className="hover:text-maroon transition-colors">New arrivals</Link></li>
-            <li><Link href="/saved" className="hover:text-maroon transition-colors">Saved pieces</Link></li>
-            <li><Link href="/contact" className="hover:text-maroon transition-colors">Contact</Link></li>
+        {/* Compact 2-Column Explore Grid */}
+        <div>
+          <h4 className="mb-2.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-muted">
+            Explore
+          </h4>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
+            {EXPLORE_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-[13px] font-semibold text-charcoal transition-colors hover:text-maroon"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
-        <div className="space-y-3">
-          <h4 className="text-xs font-medium text-charcoal">Contact</h4>
-          <div className="space-y-2 text-sm text-ink-muted">
+        {/* Contact & Actions */}
+        <div>
+          <h4 className="mb-2.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-muted">
+            Contact
+          </h4>
+
+          <div className="space-y-2">
             {phone && (
-              <p>
-                <a href={`tel:${phone}`} className="hover:text-maroon tabular-nums transition-colors">
-                  {phone}
-                </a>
-              </p>
+              <a
+                href={`tel:${phone}`}
+                className="inline-flex items-center gap-2 text-sm font-bold text-charcoal transition-colors hover:text-maroon tabular-nums"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-champagne text-maroon">
+                  <Phone className="h-3.5 w-3.5" strokeWidth={2.1} aria-hidden="true" />
+                </span>
+                <span>{displayPhone}</span>
+              </a>
             )}
+
             {settings?.email && (
               <p>
-                <a href={`mailto:${settings.email}`} className="hover:text-maroon transition-colors">
-                  {settings.email}
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="inline-flex items-center gap-2 text-[13px] text-ink-muted transition-colors hover:text-maroon"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>{settings.email}</span>
                 </a>
               </p>
             )}
-            {settings?.address && <p className="leading-relaxed">{settings.address}</p>}
-            <div className="pt-2 flex flex-wrap gap-2">
+
+            {settings?.address && (
+              <p className="inline-flex items-start gap-2 text-[13px] leading-snug text-ink-muted">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>{settings.address}</span>
+              </p>
+            )}
+          </div>
+
+          <div className="mt-3.5 flex items-center gap-2">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-[42px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-maroon px-5 text-[13px] font-bold text-white transition-colors hover:bg-maroon-dark md:flex-none"
+            >
+              <MessageCircle className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              <span>WhatsApp Inquiry</span>
+            </a>
+
+            {settings?.socialLinks?.instagram && (
               <a
-                href={whatsappUrl}
+                href={settings.socialLinks.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-maroon px-4 py-2 text-xs font-medium text-white hover:bg-maroon-dark transition-colors"
+                aria-label="Instagram"
+                className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-border-soft bg-ivory-deep text-charcoal transition-colors hover:border-maroon/40 hover:text-maroon"
               >
-                <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
-                WhatsApp inquiry
+                <Instagram className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
               </a>
-              {settings?.socialLinks?.instagram && (
-                <a
-                  href={settings.socialLinks.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-full border border-border-strong px-3.5 py-2 text-xs text-charcoal hover:bg-ivory-deep transition-colors"
-                >
-                  Instagram
-                </a>
-              )}
-              {settings?.socialLinks?.facebook && (
-                <a
-                  href={settings.socialLinks.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-full border border-border-strong px-3.5 py-2 text-xs text-charcoal hover:bg-ivory-deep transition-colors"
-                >
-                  Facebook
-                </a>
-              )}
-            </div>
+            )}
+
+            {settings?.socialLinks?.facebook && (
+              <a
+                href={settings.socialLinks.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-border-soft bg-ivory-deep text-charcoal transition-colors hover:border-maroon/40 hover:text-maroon"
+              >
+                <Facebook className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </div>
-      <div className="border-t border-border-soft py-4 text-center text-xs text-ink-subtle">
-        © {new Date().getFullYear()} {companyName} — Digital catalog for WhatsApp inquiry
+
+      <div className="border-t border-border-soft py-3 text-center text-[11px] font-medium text-ink-muted">
+        © {new Date().getFullYear()} {companyName} · by Ankit Patel
       </div>
     </footer>
   );
