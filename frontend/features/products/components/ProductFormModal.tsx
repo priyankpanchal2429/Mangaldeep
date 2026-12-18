@@ -146,7 +146,7 @@ export function ProductFormModal({
           />
           <Input
             id="prod-sku"
-            label="SKU / Product Code"
+            label="Product Code"
             value={form.sku}
             onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value.toUpperCase() }))}
             placeholder="e.g. MD-SAR-101"

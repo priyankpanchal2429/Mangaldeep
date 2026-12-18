@@ -128,7 +128,7 @@ function CatalogBrowserInner() {
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search name or SKU"
+            placeholder="Search name or product code"
             className="w-full h-11 rounded-full border border-border-soft bg-surface pl-11 pr-4 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
           />
         </div>
@@ -211,7 +211,7 @@ function CatalogBrowserInner() {
         <EmptyState
           icon={<Search className="h-5 w-5" strokeWidth={1.5} />}
           title="No matching pieces"
-          description="Try another name, SKU code, or clear your active filters."
+          description="Try another name, product code, or clear your active filters."
           action={
             <Button variant="outline" onClick={clearAllFilters}>
               View all products

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'mangaldeep-v4';
+const CACHE_VERSION = 'mangaldeep-v5';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;

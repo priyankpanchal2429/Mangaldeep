@@ -106,7 +106,7 @@ export default function AdminProductsPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search by product name or SKU..."
+              placeholder="Search by product name or product code..."
               className="w-full h-10 rounded-lg border border-border-soft bg-white pl-10 pr-3.5 text-sm focus:border-maroon focus:outline-none focus:ring-2 focus:ring-gold/30"
             />
           </div>

@@ -120,7 +120,7 @@ export function ProductTable({ items, onToggleActive, onEdit, onDelete }: Produc
           <thead className="bg-ivory-deep text-xs font-medium text-ink-muted">
             <tr>
               <th className="px-5 py-3 font-medium">Product</th>
-              <th className="px-4 py-3 font-medium">SKU</th>
+              <th className="px-4 py-3 font-medium">Product Code</th>
               <th className="px-4 py-3 font-medium">Category</th>
               <th className="px-4 py-3 font-medium">Price</th>
               <th className="px-4 py-3 font-medium">Availability</th>

@@ -4,7 +4,7 @@ import { objectIdSchema, productImageSchema } from './common.validator';
 
 export const createProductSchema = z.object({
   name: z.string().trim().min(2, 'Product name is required').max(160),
-  sku: z.string().trim().min(2, 'SKU is required').max(60),
+  sku: z.string().trim().min(2, 'Product code is required').max(60),
   description: z.string().trim().max(4000).optional().default(''),
   categoryId: objectIdSchema,
   images: z.array(productImageSchema).max(12, 'Maximum 12 images allowed').optional().default([]),

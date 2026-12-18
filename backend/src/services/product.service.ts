@@ -168,7 +168,7 @@ export class ProductService {
     const normalizedSku = normalizeSku(String(payload.sku));
     const skuConflict = await Product.exists({ sku: normalizedSku });
     if (skuConflict) {
-      throw new AppError(`Product SKU "${normalizedSku}" is already in use`, 409, 'SKU_EXISTS');
+      throw new AppError(`Product code "${normalizedSku}" is already in use`, 409, 'SKU_EXISTS');
     }
 
     const slug = await generateUniqueSlug(String(payload.name));
@@ -210,7 +210,7 @@ export class ProductService {
       if (normalizedSku !== product.sku) {
         const conflict = await Product.exists({ _id: { $ne: product._id }, sku: normalizedSku });
         if (conflict) {
-          throw new AppError(`Product SKU "${normalizedSku}" is already in use`, 409, 'SKU_EXISTS');
+          throw new AppError(`Product code "${normalizedSku}" is already in use`, 409, 'SKU_EXISTS');
         }
         payload.sku = normalizedSku;
       }
