@@ -21,6 +21,7 @@ import {
 import { useAdminLogout, useAdminMe } from '@/features/auth/hooks';
 import { useSettings } from '@/features/settings/hooks';
 import { useTheme } from '@/components/providers/ThemeProvider';
+import { PullToRefresh } from '@/components/providers/PullToRefresh';
 import { useToast } from '@/components/ui/Toast';
 import { BrandLogo } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -118,6 +119,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-ivory-deep">
+      <PullToRefresh />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-60 lg:shrink-0">
         <div className="flex h-full flex-col bg-maroon-dark text-white">

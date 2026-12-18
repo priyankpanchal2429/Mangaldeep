@@ -9,6 +9,7 @@ import { CatalogPausedScreen } from './CatalogPausedScreen';
 import { CustomerHeader } from './CustomerHeader';
 import { CustomerFooter } from './CustomerFooter';
 import { CustomerBottomNav } from './CustomerBottomNav';
+import { PullToRefresh } from '@/components/providers/PullToRefresh';
 
 export function CustomerShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -37,6 +38,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory">
+      <PullToRefresh />
       <div className={isProductDetail ? 'hidden md:block' : 'block'}>
         <CustomerHeader
           companyName={companyName}
