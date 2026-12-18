@@ -25,7 +25,7 @@ export function CustomerBottomNav({ whatsappUrl }: { whatsappUrl: string }) {
     <div className="pointer-events-none fixed bottom-4 inset-x-0 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] md:hidden">
       <nav
         aria-label="Mobile navigation"
-        className="pointer-events-auto flex w-full max-w-[330px] items-center gap-1 rounded-full border border-border-soft bg-surface/95 p-1.5 shadow-dock backdrop-blur-md"
+        className="pointer-events-auto flex w-full max-w-[314px] items-center gap-1 rounded-full border border-border-soft bg-surface/95 p-1.5 shadow-dock backdrop-blur-md"
       >
         {items.map((item) => {
           const active = item.exact
