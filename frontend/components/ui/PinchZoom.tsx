@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -25,6 +26,12 @@ interface Point {
   y: number;
 }
 
+interface SafariGestureEvent extends Event {
+  scale: number;
+  clientX?: number;
+  clientY?: number;
+}
+
 const getDistance = (t1: Touch, t2: Touch): number =>
   Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
 
@@ -37,11 +44,11 @@ const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 
 /**
- * Reusable pinch-to-zoom wrapper with focal-point pinch, drag-to-pan when zoomed,
- * double-tap toggle, Ctrl/Cmd + wheel zoom, and theme-matched floating controls.
- *
- * At 1x scale it applies transform: none and overflow: visible so sticky elements,
- * horizontal carousels, and normal vertical page scrolling stay completely unaffected.
+ * Root-fixed reusable PinchZoom wrapper:
+ * - Mutates DOM transform directly during pinch/pan for 60–120fps (no full-page React re-renders).
+ * - Handles both standard touch events AND iOS Safari gesturestart/gesturechange events.
+ * - Uses visible viewport center (-rect.top + innerHeight / 2) for +/- button zoom.
+ * - Portals the floating control pill to document.body so no ancestor transform traps it.
  */
 export function PinchZoom({
   children,
@@ -54,24 +61,58 @@ export function PinchZoom({
 }: PinchZoomProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const [transform, setTransform] = useState<TransformState>({ scale: minScale, x: 0, y: 0 });
-  const transformRef = useRef<TransformState>(transform);
+  const [mounted, setMounted] = useState(false);
+  const [scaleDisplay, setScaleDisplay] = useState(minScale);
+
+  const transformRef = useRef<TransformState>({ scale: minScale, x: 0, y: 0 });
   const pinchRef = useRef<{ initialDistance: number; initialScale: number } | null>(null);
+  const safariGestureRef = useRef<{ initialScale: number } | null>(null);
   const panRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(null);
   const lastTapRef = useRef<number>(0);
 
   useEffect(() => {
-    transformRef.current = transform;
-    // Expose zoom state on <html> so PullToRefresh stays out of the way while zoomed in
-    if (transform.scale > minScale + 0.01) {
-      document.documentElement.setAttribute('data-pinch-zoomed', 'true');
-    } else {
-      document.documentElement.removeAttribute('data-pinch-zoomed');
-    }
+    setMounted(true);
     return () => {
       document.documentElement.removeAttribute('data-pinch-zoomed');
     };
-  }, [transform, minScale]);
+  }, []);
+
+  const syncDom = useCallback(
+    (next: TransformState) => {
+      transformRef.current = next;
+      const content = contentRef.current;
+      const container = containerRef.current;
+      const zoomed = next.scale > minScale + 0.01;
+
+      if (content) {
+        if (zoomed) {
+          content.style.transform = `translate3d(${next.x}px, ${next.y}px, 0) scale(${next.scale})`;
+          content.style.transformOrigin = '0 0';
+          content.style.willChange = 'transform';
+        } else {
+          content.style.transform = '';
+          content.style.transformOrigin = '';
+          content.style.willChange = '';
+        }
+      }
+
+      if (container) {
+        container.style.overflow = zoomed ? 'hidden' : 'visible';
+        container.style.touchAction = zoomed ? 'none' : '';
+      }
+
+      if (zoomed) {
+        document.documentElement.setAttribute('data-pinch-zoomed', 'true');
+      } else {
+        document.documentElement.removeAttribute('data-pinch-zoomed');
+      }
+
+      setScaleDisplay((prev) =>
+        Math.round(prev * 100) === Math.round(next.scale * 100) ? prev : next.scale
+      );
+    },
+    [minScale]
+  );
 
   const clampOffset = useCallback((x: number, y: number, scale: number): Point => {
     const el = containerRef.current;
@@ -94,16 +135,16 @@ export function PinchZoom({
       const nextScale = clamp(nextScaleRaw, minScale, maxScale);
 
       if (nextScale <= minScale + 0.01) {
-        const reset: TransformState = { scale: minScale, x: 0, y: 0 };
-        transformRef.current = reset;
-        setTransform(reset);
+        syncDom({ scale: minScale, x: 0, y: 0 });
         return;
       }
 
       const el = containerRef.current;
+      const rect = el?.getBoundingClientRect();
+      // Always zoom around the currently visible center of the screen when no focal point is passed
       const origin: Point = focalPoint ?? {
-        x: (el?.clientWidth ?? 0) / 2,
-        y: Math.min((el?.clientHeight ?? window.innerHeight) / 2, window.innerHeight / 2),
+        x: (rect?.width ?? window.innerWidth) / 2,
+        y: rect ? Math.max(0, -rect.top + window.innerHeight / 2) : window.innerHeight / 2,
       };
       const ratio = nextScale / prev.scale;
       const clamped = clampOffset(
@@ -111,20 +152,14 @@ export function PinchZoom({
         origin.y - (origin.y - prev.y) * ratio,
         nextScale
       );
-      const next: TransformState = { scale: nextScale, x: clamped.x, y: clamped.y };
-      transformRef.current = next;
-      setTransform(next);
+      syncDom({ scale: nextScale, x: clamped.x, y: clamped.y });
     },
-    [clampOffset, maxScale, minScale]
+    [clampOffset, maxScale, minScale, syncDom]
   );
 
   const zoomIn = useCallback(() => applyZoom(transformRef.current.scale + step), [applyZoom, step]);
   const zoomOut = useCallback(() => applyZoom(transformRef.current.scale - step), [applyZoom, step]);
-  const resetZoom = useCallback(() => {
-    const next: TransformState = { scale: minScale, x: 0, y: 0 };
-    transformRef.current = next;
-    setTransform(next);
-  }, [minScale]);
+  const resetZoom = useCallback(() => syncDom({ scale: minScale, x: 0, y: 0 }), [minScale, syncDom]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -189,19 +224,36 @@ export function PinchZoom({
           panRef.current.originY + (e.touches[0].clientY - panRef.current.startY),
           transformRef.current.scale
         );
-        const next: TransformState = {
-          scale: transformRef.current.scale,
-          x: clamped.x,
-          y: clamped.y,
-        };
-        transformRef.current = next;
-        setTransform(next);
+        syncDom({ scale: transformRef.current.scale, x: clamped.x, y: clamped.y });
       }
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
       if (e.touches.length < 2) pinchRef.current = null;
       if (e.touches.length === 0) panRef.current = null;
+    };
+
+    // iOS Safari native pinch gesture hooks
+    const handleGestureStart = (raw: Event) => {
+      const e = raw as SafariGestureEvent;
+      if (e.cancelable) e.preventDefault();
+      safariGestureRef.current = { initialScale: transformRef.current.scale };
+    };
+
+    const handleGestureChange = (raw: Event) => {
+      const e = raw as SafariGestureEvent;
+      if (e.cancelable) e.preventDefault();
+      if (!safariGestureRef.current) return;
+      const rect = el.getBoundingClientRect();
+      const focal: Point =
+        typeof e.clientX === 'number' && typeof e.clientY === 'number'
+          ? { x: e.clientX - rect.left, y: e.clientY - rect.top }
+          : { x: rect.width / 2, y: Math.max(0, -rect.top + window.innerHeight / 2) };
+      applyZoom(safariGestureRef.current.initialScale * (e.scale || 1), focal);
+    };
+
+    const handleGestureEnd = () => {
+      safariGestureRef.current = null;
     };
 
     const handleWheel = (e: WheelEvent) => {
@@ -218,6 +270,9 @@ export function PinchZoom({
     el.addEventListener('touchmove', handleTouchMove, { passive: false });
     el.addEventListener('touchend', handleTouchEnd, { passive: true });
     el.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    el.addEventListener('gesturestart', handleGestureStart, { passive: false });
+    el.addEventListener('gesturechange', handleGestureChange, { passive: false });
+    el.addEventListener('gestureend', handleGestureEnd, { passive: true });
     el.addEventListener('wheel', handleWheel, { passive: false });
 
     return () => {
@@ -225,74 +280,63 @@ export function PinchZoom({
       el.removeEventListener('touchmove', handleTouchMove);
       el.removeEventListener('touchend', handleTouchEnd);
       el.removeEventListener('touchcancel', handleTouchEnd);
+      el.removeEventListener('gesturestart', handleGestureStart);
+      el.removeEventListener('gesturechange', handleGestureChange);
+      el.removeEventListener('gestureend', handleGestureEnd);
       el.removeEventListener('wheel', handleWheel);
     };
-  }, [applyZoom, clampOffset, doubleTapScale, minScale]);
+  }, [applyZoom, clampOffset, doubleTapScale, minScale, syncDom]);
 
-  const isZoomed = transform.scale > minScale + 0.01;
+  const isZoomed = scaleDisplay > minScale + 0.01;
+
+  const controls =
+    mounted && showControls
+      ? createPortal(
+          <div
+            className="fixed bottom-20 right-4 z-30 flex items-center gap-0.5 rounded-full border border-border-soft bg-surface/95 p-1 text-charcoal shadow-dock backdrop-blur-md md:bottom-6 md:right-6"
+            role="group"
+            aria-label="Zoom controls"
+          >
+            <button
+              type="button"
+              onClick={zoomOut}
+              disabled={scaleDisplay <= minScale + 0.01}
+              aria-label="Zoom out"
+              className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-ivory-deep disabled:opacity-35 cursor-pointer disabled:cursor-default"
+            >
+              <Minus className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={resetZoom}
+              disabled={!isZoomed}
+              aria-label="Reset zoom"
+              className="flex h-8 min-w-[46px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums transition-colors hover:bg-ivory-deep disabled:opacity-65 cursor-pointer disabled:cursor-default"
+            >
+              {Math.round(scaleDisplay * 100)}%
+            </button>
+
+            <button
+              type="button"
+              onClick={zoomIn}
+              disabled={scaleDisplay >= maxScale - 0.01}
+              aria-label="Zoom in"
+              className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-ivory-deep disabled:opacity-35 cursor-pointer disabled:cursor-default"
+            >
+              <Plus className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          </div>,
+          document.body
+        )
+      : null;
 
   return (
     <div className={cn('relative w-full', className)}>
-      <div
-        ref={containerRef}
-        className={cn(
-          'w-full',
-          isZoomed ? 'overflow-hidden touch-none' : 'overflow-visible'
-        )}
-      >
-        <div
-          ref={contentRef}
-          style={
-            isZoomed
-              ? {
-                  transform: `translate3d(${transform.x}px, ${transform.y}px, 0) scale(${transform.scale})`,
-                  transformOrigin: '0 0',
-                  willChange: 'transform',
-                }
-              : undefined
-          }
-        >
-          {children}
-        </div>
+      <div ref={containerRef} className="w-full overflow-visible">
+        <div ref={contentRef}>{children}</div>
       </div>
-
-      {showControls && (
-        <div
-          className="fixed bottom-20 right-4 z-30 flex items-center gap-0.5 rounded-full border border-border-soft bg-surface/95 p-1 text-charcoal shadow-dock backdrop-blur-md md:bottom-6 md:right-6"
-          role="group"
-          aria-label="Zoom controls"
-        >
-          <button
-            type="button"
-            onClick={zoomOut}
-            disabled={transform.scale <= minScale}
-            aria-label="Zoom out"
-            className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-ivory-deep disabled:opacity-35 cursor-pointer disabled:cursor-default"
-          >
-            <Minus className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={resetZoom}
-            disabled={!isZoomed}
-            aria-label="Reset zoom"
-            className="flex h-8 min-w-[46px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums transition-colors hover:bg-ivory-deep disabled:opacity-65 cursor-pointer disabled:cursor-default"
-          >
-            {Math.round(transform.scale * 100)}%
-          </button>
-
-          <button
-            type="button"
-            onClick={zoomIn}
-            disabled={transform.scale >= maxScale}
-            aria-label="Zoom in"
-            className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-ivory-deep disabled:opacity-35 cursor-pointer disabled:cursor-default"
-          >
-            <Plus className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      {controls}
     </div>
   );
 }
