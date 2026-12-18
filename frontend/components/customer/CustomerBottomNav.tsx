@@ -22,10 +22,10 @@ export function CustomerBottomNav({ whatsappUrl }: { whatsappUrl: string }) {
   ];
 
   return (
-    <div className="pointer-events-none fixed bottom-4 inset-x-0 z-40 flex justify-center px-5 pb-[env(safe-area-inset-bottom)] md:hidden">
+    <div className="pointer-events-none fixed bottom-4 inset-x-0 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] md:hidden">
       <nav
         aria-label="Mobile navigation"
-        className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-border-soft bg-surface/95 px-2.5 py-2 shadow-dock backdrop-blur-md"
+        className="pointer-events-auto flex w-full max-w-[330px] items-center gap-1 rounded-full border border-border-soft bg-surface/95 p-1.5 shadow-dock backdrop-blur-md"
       >
         {items.map((item) => {
           const active = item.exact
@@ -39,7 +39,7 @@ export function CustomerBottomNav({ whatsappUrl }: { whatsappUrl: string }) {
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative flex h-11 w-12 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 ease-out active:scale-90',
+                'relative flex h-11 flex-1 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 ease-out active:scale-90',
                 active ? 'bg-maroon text-white scale-[1.03]' : 'text-charcoal hover:bg-ivory-deep'
               )}
             >
@@ -63,7 +63,7 @@ export function CustomerBottomNav({ whatsappUrl }: { whatsappUrl: string }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
-          className="flex h-11 w-12 items-center justify-center rounded-full text-charcoal transition-[background-color,color,transform] duration-200 ease-out hover:bg-ivory-deep active:scale-90"
+          className="flex h-11 flex-1 items-center justify-center rounded-full text-charcoal transition-[background-color,color,transform] duration-200 ease-out hover:bg-ivory-deep active:scale-90"
         >
           <MessageCircle className="h-5 w-5" strokeWidth={1.9} />
         </a>

@@ -121,7 +121,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-ivory-deep">
       <PullToRefresh />
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-[385px] lg:shrink-0">
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-[264px] lg:shrink-0">
         <div className="flex h-full flex-col bg-maroon-dark text-white">
           <div className="px-5 py-6">
             <BrandLogo name={brandName} variant="inverse" size="md" />
@@ -278,11 +278,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      {/* Tight Floating Pill Bottom Dock (Mobile) */}
-      <div className="pointer-events-none fixed bottom-4 inset-x-0 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {/* Floating Pill Bottom Dock (Mobile, icons only) */}
+      <div className="pointer-events-none fixed bottom-4 inset-x-0 z-40 flex justify-center px-3 pb-[env(safe-area-inset-bottom)] lg:hidden">
         <nav
           aria-label="Mobile admin navigation"
-          className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-border-soft bg-surface/95 p-1.5 shadow-dock backdrop-blur-md"
+          className="pointer-events-auto flex w-full max-w-[400px] items-center gap-1 rounded-full border border-border-soft bg-surface/95 p-1.5 shadow-dock backdrop-blur-md"
         >
           {MOBILE_DOCK_ITEMS.map((item) => {
             const active = item.exact
@@ -296,7 +296,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex h-10 w-[70px] items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 ease-out active:scale-95',
+                  'flex h-11 flex-1 items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 ease-out active:scale-95',
                   active ? 'bg-maroon text-white' : 'text-ink-muted hover:bg-ivory-deep hover:text-charcoal'
                 )}
               >
