@@ -144,7 +144,7 @@ export function CustomerHeader({
             </button>
 
             {menuOpen && (
-              <div className="md-menu-enter absolute right-0 top-12 z-50 w-[240px] overflow-hidden rounded-2xl border border-border-soft bg-surface py-1.5 shadow-elevated">
+              <div className="md-menu-enter absolute right-0 top-12 z-50 w-[228px] overflow-hidden rounded-2xl border border-border-soft bg-surface py-1.5 shadow-elevated">
                 <button
                   type="button"
                   onClick={() => {
