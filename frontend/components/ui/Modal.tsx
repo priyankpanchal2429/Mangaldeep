@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -23,6 +24,12 @@ const maxWidthMap = {
 };
 
 export function Modal({ open, onClose, title, subtitle, maxWidth = 'lg', children }: ModalProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -36,11 +43,12 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'lg', childre
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
+  // Portal to document.body so modals are never trapped inside backdrop-blur sticky headers
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-charcoal/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-charcoal/55 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -50,26 +58,31 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'lg', childre
     >
       <div
         className={cn(
-          'w-full bg-ivory border border-border-soft shadow-elevated rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden',
+          'w-full bg-white border border-border-soft shadow-elevated rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden',
           maxWidthMap[maxWidth]
         )}
       >
         <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-border-soft bg-white">
           <div className="min-w-0">
-            <h2 className="font-display text-2xl font-semibold text-charcoal leading-tight">{title}</h2>
+            <h2 className="font-sans text-lg font-bold text-charcoal leading-tight tracking-[-0.02em]">
+              {title}
+            </h2>
             {subtitle && <p className="text-xs text-ink-muted mt-0.5">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="h-8 w-8 rounded-lg inline-flex items-center justify-center text-ink-muted hover:bg-champagne hover:text-charcoal cursor-pointer"
+            className="h-9 w-9 shrink-0 rounded-xl inline-flex items-center justify-center text-ink-muted hover:bg-ivory-deep hover:text-charcoal cursor-pointer"
             aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.8} />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-5 flex-1">{children}</div>
+        <div className="overflow-y-auto px-5 py-5 flex-1 pb-[calc(20px+env(safe-area-inset-bottom))]">
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

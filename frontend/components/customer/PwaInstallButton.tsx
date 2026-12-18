@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Download, Share, PlusSquare } from 'lucide-react';
+import { Download, Share, PlusSquare, MoreVertical } from 'lucide-react';
 import { Button, Modal } from '@/components/ui';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -24,23 +24,40 @@ export function PwaInstallButton() {
     const ua = window.navigator.userAgent.toLowerCase();
     setIsIos(/iphone|ipad|ipod/.test(ua));
 
-    const handler = (e: Event) => {
+    const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
 
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
+    const onInstalled = () => {
+      setDeferredPrompt(null);
+      setIsStandalone(true);
+      setGuideOpen(false);
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
   }, []);
 
   if (isStandalone) return null;
 
   const handleClick = async () => {
     if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') setDeferredPrompt(null);
-      return;
+      try {
+        await deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          setDeferredPrompt(null);
+          return;
+        }
+        setDeferredPrompt(null);
+      } catch {
+        setDeferredPrompt(null);
+      }
     }
     setGuideOpen(true);
   };
@@ -51,17 +68,17 @@ export function PwaInstallButton() {
         type="button"
         onClick={() => void handleClick()}
         aria-label="Install app"
-        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border-soft bg-white px-3 text-xs font-medium text-charcoal hover:bg-ivory-deep transition-colors duration-150 cursor-pointer"
+        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border-soft bg-white px-3 text-xs font-medium text-charcoal hover:bg-ivory-deep transition-colors duration-150 cursor-pointer"
       >
-        <Download className="h-4 w-4" strokeWidth={1.6} />
+        <Download className="h-[18px] w-[18px]" strokeWidth={1.7} />
         <span className="hidden lg:inline">Install</span>
       </button>
 
       <Modal
         open={guideOpen}
         onClose={() => setGuideOpen(false)}
-        title="Install Mangaldeep Catalog"
-        subtitle="Add this catalog to your home screen for quick browsing anytime."
+        title="Install Mangaldeep"
+        subtitle="Add to your home screen for fast one-tap access."
         maxWidth="md"
       >
         {isIos ? (
@@ -89,24 +106,37 @@ export function PwaInstallButton() {
                 3
               </span>
               <span className="pt-0.5">
-                Tap <strong>Add</strong> in the top-right corner to launch Mangaldeep as an app.
+                Tap <strong>Add</strong> in the top-right corner to install Mangaldeep.
               </span>
             </li>
           </ol>
         ) : (
-          <div className="space-y-3 text-sm text-ink-muted leading-relaxed">
-            <p>
-              Open your browser menu (three dots) and choose <strong>Install app</strong> or{' '}
-              <strong>Add to Home screen</strong>.
-            </p>
-            <p>
-              Catalog updates from Mangaldeep appear automatically — you never need to reinstall.
-            </p>
-          </div>
+          <ol className="space-y-4 text-sm text-charcoal">
+            <li className="flex items-start gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-champagne text-maroon font-semibold text-xs">
+                1
+              </span>
+              <span className="pt-0.5">
+                Tap the browser menu{' '}
+                <MoreVertical className="inline h-4 w-4 text-maroon mx-0.5" /> in the top corner.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-champagne text-maroon font-semibold text-xs">
+                2
+              </span>
+              <span className="pt-0.5">
+                Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+              </span>
+            </li>
+            <li className="text-xs text-ink-muted pl-10">
+              Catalog updates appear automatically — you never need to reinstall.
+            </li>
+          </ol>
         )}
         <div className="mt-6 flex justify-end">
-          <Button variant="primary" onClick={() => setGuideOpen(false)}>
-            Got It
+          <Button variant="primary" size="lg" className="w-full sm:w-auto rounded-xl" onClick={() => setGuideOpen(false)}>
+            Got it
           </Button>
         </div>
       </Modal>
