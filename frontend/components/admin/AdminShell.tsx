@@ -214,7 +214,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </button>
 
             {menuOpen && (
-              <div className="md-menu-enter absolute right-0 top-12 z-50 w-[338px] overflow-hidden rounded-2xl border border-border-soft bg-surface py-1.5 shadow-elevated">
+              <div className="md-menu-enter absolute right-0 top-12 z-50 w-[220px] overflow-hidden rounded-2xl border border-border-soft bg-surface py-1.5 shadow-elevated">
                 <button
                   type="button"
                   onClick={() => {
@@ -279,10 +279,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Floating Pill Bottom Dock (Mobile, icons only) */}
-      <div className="pointer-events-none fixed bottom-4 inset-x-0 z-40 flex justify-center px-3 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <div className="pointer-events-none fixed bottom-4 inset-x-0 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] lg:hidden">
         <nav
           aria-label="Mobile admin navigation"
-          className="pointer-events-auto flex w-full max-w-[400px] items-center gap-1 rounded-full border border-border-soft bg-surface/95 p-1.5 shadow-dock backdrop-blur-md"
+          className="pointer-events-auto flex w-full max-w-[320px] items-center gap-1 rounded-full border border-border-soft bg-surface/95 p-1.5 shadow-dock backdrop-blur-md"
         >
           {MOBILE_DOCK_ITEMS.map((item) => {
             const active = item.exact
