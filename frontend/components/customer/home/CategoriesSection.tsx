@@ -6,8 +6,8 @@ import { Category, HomepageSection } from '@/types';
 import { Skeleton } from '@/components/ui';
 
 /**
- * Exact reference circular Category strip:
- * Clean #F3F6F4 circles, tight sans label underneath, "See all" on right.
+ * Circular Category strip:
+ * Warm-rose circles with tight sans label underneath and "See all" link on right.
  */
 export function CategoriesSection({
   section,
@@ -49,7 +49,7 @@ export function CategoriesSection({
               href={`/products?category=${encodeURIComponent(cat.slug)}`}
               className="group flex flex-col items-center gap-1.5 shrink-0 w-[64px] sm:w-[84px] text-center"
             >
-              <div className="relative h-[62px] w-[62px] sm:h-20 sm:w-20 rounded-full overflow-hidden bg-ivory-deep border border-border-soft transition-colors duration-150 group-hover:border-maroon/40">
+              <div className="relative h-[64px] w-[64px] sm:h-20 sm:w-20 rounded-full overflow-hidden bg-champagne/50 border border-border-soft shadow-2xs transition-colors duration-150 group-hover:border-maroon/40">
                 {cat.image?.url ? (
                   <img
                     src={cat.image.url}

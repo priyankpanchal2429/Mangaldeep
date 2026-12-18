@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Crisp White + Soft Rose + Rich Crimson Red (Both Customer & Admin) */
+  /* Crisp White + Warm Rose + Crimson (Both Customer & Admin) */
   --color-ivory: #FFFFFF;
-  --color-ivory-deep: #FAF5F6;
-  --color-champagne: #F5E6E8;
-  --color-border-soft: #EFE5E7;
-  --color-border-strong: #DECBD0;
+  --color-ivory-deep: #FCF7F7;
+  --color-champagne: #F7E6E7;
+  --color-border-soft: #E5CFD1;
+  --color-border-strong: #D6B7BA;
 
-  --color-maroon: #8B1E2D;
-  --color-maroon-dark: #5E121D;
+  --color-maroon: #8B1E24;
+  --color-maroon-dark: #6D1318;
   --color-maroon-soft: #A92B3D;
 
   --color-gold: #B02E42;
-  --color-gold-dark: #8B1E2D;
+  --color-gold-dark: #8B1E24;
   --color-gold-light: #F2D8DC;
 
-  --color-charcoal: #1A1415;
-  --color-ink-muted: #6E6264;
-  --color-ink-subtle: #948789;
+  --color-charcoal: #1F1113;
+  --color-ink-muted: #5C4144;
+  --color-ink-subtle: #6E4E52;
 
   --color-success: #166534;
   --color-warning: #A16207;

@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Heart, MessageCircle, Search } from 'lucide-react';
+import { Heart, MessageCircle, MoreVertical, Phone, Search } from 'lucide-react';
 import { PwaInstallButton } from './PwaInstallButton';
 import { useSavedProducts } from '@/features/saved/useSavedProducts';
 import { cn } from '@/lib/cn';
@@ -27,29 +27,49 @@ export function CustomerHeader({
 }) {
   const pathname = usePathname();
   const { count } = useSavedProducts();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-border-soft">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 min-w-0 shrink-0">
+    <header className="sticky top-0 z-40 border-b border-border-soft bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2">
           {logoUrl && (
             <img
               src={logoUrl}
               alt={companyName}
-              className="h-8 w-8 rounded-full object-cover border border-border-soft"
+              className="h-8 w-8 rounded-full border border-border-soft object-cover"
             />
           )}
           <div className="min-w-0 leading-none">
-            <span className="block font-sans text-[22px] sm:text-2xl font-extrabold leading-none tracking-[-0.045em] text-maroon truncate lowercase">
+            <span className="block truncate font-sans text-[22px] font-extrabold leading-none tracking-[-0.045em] text-maroon lowercase sm:text-2xl">
               {companyName}
             </span>
-            <span className="block text-[10px] font-medium text-ink-muted mt-0.5 text-right truncate">
+            <span className="mt-0.5 block truncate text-right text-[10px] font-medium text-ink-muted">
               by Ankit Patel
             </span>
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
+        <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
           {DESKTOP_NAV.map((item) => {
             const active = item.exact
               ? pathname === item.href
@@ -76,36 +96,74 @@ export function CustomerHeader({
           <Link
             href="/products"
             aria-label="Search collection"
-            className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-soft bg-white text-charcoal transition-colors duration-150 hover:bg-ivory-deep"
+            className="hidden h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-white text-charcoal transition-colors duration-150 hover:bg-ivory-deep sm:inline-flex"
           >
-            <Search className="h-[18px] w-[18px]" strokeWidth={1.7} />
+            <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </Link>
 
           <Link
             href="/saved"
             aria-label="Saved pieces"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-soft bg-white text-charcoal transition-colors duration-150 hover:bg-ivory-deep"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-white text-charcoal transition-colors duration-150 hover:bg-ivory-deep"
           >
-            <Heart className="h-[18px] w-[18px]" strokeWidth={1.7} />
+            <Heart className="h-[18px] w-[18px]" strokeWidth={1.8} />
             {count > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-maroon px-1 text-[10px] font-semibold text-white tabular-nums">
+              <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-maroon px-1 text-[10px] font-bold text-white tabular-nums">
                 {count}
               </span>
             )}
           </Link>
 
-          <PwaInstallButton />
+          <div className="hidden md:flex md:items-center md:gap-2">
+            <PwaInstallButton />
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Inquire on WhatsApp"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-maroon px-4 text-xs font-semibold text-white transition-colors duration-150 hover:bg-maroon-dark"
+            >
+              <MessageCircle className="h-4 w-4" strokeWidth={1.8} />
+              <span>WhatsApp</span>
+            </a>
+          </div>
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Inquire on WhatsApp"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-maroon px-3.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-maroon-dark"
-          >
-            <MessageCircle className="h-4 w-4" strokeWidth={1.7} />
-            <span className="hidden sm:inline">WhatsApp</span>
-          </a>
+          {/* Mobile compact 3-dot overflow menu */}
+          <div className="relative flex items-center gap-1.5 md:hidden" ref={menuRef}>
+            <PwaInstallButton />
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-label="More options"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-white text-charcoal transition-colors hover:bg-ivory-deep cursor-pointer"
+            >
+              <MoreVertical className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 top-12 z-50 w-48 overflow-hidden rounded-2xl border border-border-soft bg-white py-1.5 shadow-lg">
+                <Link
+                  href="/contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-charcoal hover:bg-ivory-deep"
+                >
+                  <Phone className="h-4 w-4 text-maroon" strokeWidth={1.8} />
+                  Contact Store
+                </Link>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-maroon hover:bg-ivory-deep"
+                >
+                  <MessageCircle className="h-4 w-4" strokeWidth={1.8} />
+                  Chat on WhatsApp
+                </a>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>

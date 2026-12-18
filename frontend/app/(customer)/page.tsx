@@ -137,16 +137,16 @@ export default function CustomerHomePage() {
           </Link>
         </form>
 
-        {/* Dual Pill Toggle matching reference Women / Men proportions */}
+        {/* Dual Pill Toggle */}
         <div className="grid grid-cols-2 gap-2.5 max-w-md md:mx-auto">
           <button
             type="button"
             onClick={() => setQuickTab('featured')}
             className={cn(
-              'h-11 rounded-xl text-sm font-semibold transition-colors duration-150 cursor-pointer',
+              'h-11 rounded-full text-sm font-bold transition-colors duration-150 cursor-pointer border',
               quickTab === 'featured'
-                ? 'bg-maroon text-white'
-                : 'bg-ivory-deep text-charcoal hover:bg-champagne'
+                ? 'bg-maroon border-maroon text-white shadow-xs'
+                : 'bg-ivory-deep border-border-soft text-charcoal hover:bg-champagne'
             )}
           >
             Featured
@@ -155,10 +155,10 @@ export default function CustomerHomePage() {
             type="button"
             onClick={() => setQuickTab('new_arrivals')}
             className={cn(
-              'h-11 rounded-xl text-sm font-semibold transition-colors duration-150 cursor-pointer',
+              'h-11 rounded-full text-sm font-bold transition-colors duration-150 cursor-pointer border',
               quickTab === 'new_arrivals'
-                ? 'bg-maroon text-white'
-                : 'bg-ivory-deep text-charcoal hover:bg-champagne'
+                ? 'bg-maroon border-maroon text-white shadow-xs'
+                : 'bg-ivory-deep border-border-soft text-charcoal hover:bg-champagne'
             )}
           >
             New Arrivals
