@@ -118,6 +118,13 @@ export function PullToRefresh() {
 
       const startedAt = Date.now();
       try {
+        // Also check for a newer deployed service worker while refreshing live API data
+        if ('serviceWorker' in navigator) {
+          void navigator.serviceWorker
+            .getRegistration('/')
+            .then((reg) => reg?.update())
+            .catch(() => undefined);
+        }
         await queryClient.invalidateQueries();
         await queryClient.refetchQueries({ type: 'active' });
       } finally {

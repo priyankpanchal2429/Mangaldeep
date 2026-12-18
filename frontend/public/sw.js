@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'mangaldeep-v5';
+const CACHE_VERSION = 'mangaldeep-v6';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
@@ -85,8 +85,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for Cloudinary / product images
-  if (request.destination === 'image' || url.hostname === 'res.cloudinary.com') {
+  // Stale-while-revalidate for Cloudinary product/category photos only
+  // (local same-origin icons use network-first below so brand updates appear immediately)
+  if (url.hostname === 'res.cloudinary.com') {
     event.respondWith(
       caches.open(IMAGE_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
@@ -121,19 +122,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static JS/CSS/font assets: stale-while-revalidate
+  // Same-origin JS/CSS/manifest/icons/fonts: network-first so deployed updates show immediately
+  // (falls back to cache when offline)
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.open(STATIC_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        const networkPromise = fetch(request)
-          .then((response) => {
-            if (response.ok) cache.put(request, response.clone());
-            return response;
-          })
-          .catch(() => cached);
-        return cached || networkPromise;
-      })
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
     );
   }
 });
