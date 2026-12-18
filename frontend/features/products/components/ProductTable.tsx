@@ -18,7 +18,7 @@ export function ProductTable({ items, onToggleActive, onEdit, onDelete }: Produc
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="bg-ivory-deep/70 text-[11px] uppercase tracking-wider text-ink-muted">
+        <thead className="bg-ivory-deep text-xs font-medium text-ink-muted">
           <tr>
             <th className="px-5 py-3 font-semibold">Product</th>
             <th className="px-4 py-3 font-semibold">SKU</th>
@@ -60,10 +60,10 @@ export function ProductTable({ items, onToggleActive, onEdit, onDelete }: Produc
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-1">
                     {product.featured && (
-                      <Badge className="bg-champagne text-maroon border-border-strong">Featured</Badge>
+                      <Badge className="bg-champagne text-maroon border-border-soft">Featured</Badge>
                     )}
                     {product.newArrival && (
-                      <Badge className="bg-[#F7F1E5] text-gold-dark border-gold/40">New</Badge>
+                      <Badge className="bg-ivory-deep text-maroon border-border-strong">New</Badge>
                     )}
                     {product.popular && (
                       <Badge className="bg-[#E9F3ED] text-success border-[#C3DFCD]">Popular</Badge>

@@ -84,7 +84,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col bg-maroon-dark text-ivory">
       <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
         <div>
-          <p className="font-display text-2xl font-semibold tracking-wide text-ivory">{brandName}</p>
+          <p className="font-sans text-2xl font-extrabold tracking-[-0.04em] text-white lowercase">{brandName}</p>
           <p className="text-[11px] text-gold-light">Admin studio</p>
         </div>
         <button
@@ -110,8 +110,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               className={cn(
                 'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
                 active
-                  ? 'bg-gold text-maroon-dark font-semibold'
-                  : 'text-ivory/80 hover:bg-white/10 hover:text-ivory'
+                  ? 'bg-white text-maroon font-semibold'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white'
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />

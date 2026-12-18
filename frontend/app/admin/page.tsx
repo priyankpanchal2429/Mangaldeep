@@ -110,7 +110,7 @@ export default function AdminDashboardPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-ivory-deep/70 text-[11px] uppercase tracking-wider text-ink-muted">
+              <thead className="bg-ivory-deep text-xs font-medium text-ink-muted">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Product</th>
                   <th className="px-4 py-3 font-semibold">SKU</th>

@@ -40,7 +40,7 @@ export function SingleImageUploader({ label, folder, value, onChange, hint }: Si
 
   return (
     <div className="space-y-1.5">
-      <span className="block text-xs font-semibold tracking-wide text-charcoal uppercase">{label}</span>
+      <span className="block text-xs font-medium text-charcoal">{label}</span>
       <div
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {

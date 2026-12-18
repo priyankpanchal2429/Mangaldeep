@@ -76,8 +76,8 @@ export function MultiImageManager({ images, onChange, productName }: MultiImageM
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold tracking-wide text-charcoal uppercase">
-          Product Images ({images.length}/12)
+        <span className="text-xs font-medium text-charcoal">
+          Product images ({images.length}/12)
         </span>
         <span className="text-xs text-ink-muted">First image is shown as the main cover</span>
       </div>

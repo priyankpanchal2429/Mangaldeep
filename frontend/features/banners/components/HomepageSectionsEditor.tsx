@@ -75,7 +75,7 @@ export function HomepageSectionsEditor({
               >
                 <ArrowDown className="h-4 w-4" />
               </Button>
-              <span className="w-28 text-xs font-semibold uppercase tracking-wide text-maroon">
+              <span className="w-28 text-xs font-semibold text-maroon">
                 {section.label}
               </span>
             </div>
