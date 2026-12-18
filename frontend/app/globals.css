@@ -88,7 +88,7 @@ html.dark {
 html {
   background-color: var(--bg);
   color: var(--charcoal);
-  touch-action: pan-x pan-y pinch-zoom;
+  touch-action: manipulation;
 }
 
 body {
@@ -97,7 +97,7 @@ body {
   color: var(--charcoal);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
-  touch-action: pan-x pan-y pinch-zoom;
+  touch-action: manipulation;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 

@@ -23,7 +23,7 @@ import { useSettings } from '@/features/settings/hooks';
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { PullToRefresh } from '@/components/providers/PullToRefresh';
 import { useToast } from '@/components/ui/Toast';
-import { BrandLogo, PinchZoom } from '@/components/ui';
+import { BrandLogo } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 const NAV_ITEMS = [
@@ -270,9 +270,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           key={pathname}
           className="md-page-enter mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-2 sm:px-6 lg:p-8 lg:pb-8"
         >
-          <PinchZoom minScale={1} maxScale={4} showControls>
-            {children}
-          </PinchZoom>
+          {children}
         </main>
       </div>
 

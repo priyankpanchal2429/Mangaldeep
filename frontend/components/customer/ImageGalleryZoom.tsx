@@ -284,6 +284,7 @@ export function ImageGalleryZoom({ images, productName, overlayTop }: ImageGalle
       {/* Fullscreen Pinch-to-Zoom Lightbox */}
       {zoomOpen && (
         <div
+          data-allow-zoom="true"
           className="fixed inset-0 z-[90] flex items-center justify-center bg-black/95 p-4 touch-none overflow-hidden select-none"
           onClick={() => {
             if (scale <= 1.05) setZoomOpen(false);

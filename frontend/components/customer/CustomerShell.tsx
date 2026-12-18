@@ -10,7 +10,6 @@ import { CustomerHeader } from './CustomerHeader';
 import { CustomerFooter } from './CustomerFooter';
 import { CustomerBottomNav } from './CustomerBottomNav';
 import { PullToRefresh } from '@/components/providers/PullToRefresh';
-import { PinchZoom } from '@/components/ui';
 
 export function CustomerShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -51,9 +50,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
         key={pathname}
         className={isProductDetail ? 'md-page-enter flex-1' : 'md-page-enter flex-1 pb-24 md:pb-0'}
       >
-        <PinchZoom minScale={1} maxScale={4} showControls={!isProductDetail}>
-          {children}
-        </PinchZoom>
+        {children}
       </main>
       <div className={isProductDetail ? 'hidden md:block' : 'block'}>
         <CustomerFooter

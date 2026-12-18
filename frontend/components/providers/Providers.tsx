@@ -8,6 +8,7 @@ import { CatalogSyncWatcher } from './CatalogSyncWatcher';
 import { OfflineBanner } from './OfflineBanner';
 import { ServiceWorkerRegistrar } from './ServiceWorkerRegistrar';
 import { TopProgressBar } from './TopProgressBar';
+import { ZoomLock } from './ZoomLock';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -31,6 +32,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <ToastProvider>
           <OfflineBanner />
           <TopProgressBar />
+          <ZoomLock />
           <CatalogSyncWatcher />
           <ServiceWorkerRegistrar />
           {children}
