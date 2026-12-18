@@ -41,15 +41,29 @@ export function CatalogSyncWatcher() {
     const interval = window.setInterval(checkVersion, 20000);
     const onFocus = () => void checkVersion();
     const onOnline = () => void checkVersion();
+    const onPageShow = (event: PageTransitionEvent) => {
+      // Handle browser back/forward cache (bfcache) restoration immediately
+      if (event.persisted) {
+        void queryClient.refetchQueries({ type: 'active' });
+        void checkVersion();
+      }
+    };
+    const onPopState = () => {
+      void queryClient.refetchQueries({ type: 'active' });
+    };
 
     window.addEventListener('focus', onFocus);
     window.addEventListener('online', onOnline);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('popstate', onPopState);
 
     return () => {
       active = false;
       window.clearInterval(interval);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('popstate', onPopState);
     };
   }, [queryClient]);
 
