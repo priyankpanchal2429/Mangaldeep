@@ -1,4 +1,5 @@
 {
+  "id": "mangaldeep-admin",
   "name": "Mangaldeep Admin",
   "short_name": "MD Admin",
   "description": "Manage products, categories, banners, settings, and QR code for Mangaldeep.",
