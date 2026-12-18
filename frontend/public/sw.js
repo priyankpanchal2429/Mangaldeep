@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'mangaldeep-v1';
+const CACHE_VERSION = 'mangaldeep-v2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 
-const PRECACHE_URLS = ['/', '/offline', '/manifest.webmanifest'];
+const PRECACHE_URLS = ['/', '/categories', '/products', '/saved', '/offline', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
