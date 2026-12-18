@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#5B1020"/>
-  <rect x="28" y="28" width="456" height="456" rx="56" fill="none" stroke="#B08D57" stroke-width="6" opacity="0.65"/>
-  <polygon points="256,74 438,256 256,438 74,256" fill="none" stroke="#DFC8A2" stroke-width="7"/>
-  <polygon points="256,102 410,256 256,410 102,256" fill="#420A16" stroke="#B08D57" stroke-width="3" opacity="0.9"/>
-  <text x="256" y="316" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="196" font-weight="600" fill="#FBF8F3" letter-spacing="-4">M</text>
-  <circle cx="256" cy="144" r="9" fill="#DFC8A2"/>
-  <circle cx="256" cy="368" r="9" fill="#DFC8A2"/>
+  <rect width="512" height="512" rx="112" fill="#8B1E24"/>
+  <!-- Outer subtle frame glow -->
+  <rect x="34" y="34" width="444" height="444" rx="84" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.14"/>
+  <!-- Flame teardrop -->
+  <path d="M256 96C256 96 184 180 184 234C184 273.765 216.235 306 256 306C295.765 306 328 273.765 328 234C328 180 256 96 256 96Z" fill="#FFFFFF"/>
+  <!-- Inner flame core -->
+  <path d="M256 178C256 178 226 215 226 239C226 255.569 239.431 269 256 269C272.569 269 286 255.569 286 239C286 215 256 178 256 178Z" fill="#F7E6E7" opacity="0.9"/>
+  <!-- Crescent diya bowl -->
+  <path d="M108 322C122 390 182 432 256 432C330 432 390 390 404 322H108Z" fill="#FFFFFF"/>
+  <!-- Subtle rim accent -->
+  <rect x="184" y="348" width="144" height="18" rx="9" fill="#8B1E24" opacity="0.16"/>
 </svg>

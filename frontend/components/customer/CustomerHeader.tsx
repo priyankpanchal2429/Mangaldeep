@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Heart, MessageCircle, Moon, MoreVertical, Phone, Search, Sun } from 'lucide-react';
 import { PwaInstallButton } from './PwaInstallButton';
+import { BrandLogo } from '@/components/ui';
 import { useSavedProducts } from '@/features/saved/useSavedProducts';
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { cn } from '@/lib/cn';
@@ -53,22 +54,8 @@ export function CustomerHeader({
   return (
     <header className="sticky top-0 z-40 border-b border-border-soft bg-surface/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2">
-          {logoUrl && (
-            <img
-              src={logoUrl}
-              alt={companyName}
-              className="h-8 w-8 rounded-full border border-border-soft object-cover"
-            />
-          )}
-          <div className="min-w-0 leading-none">
-            <span className="block truncate font-sans text-[22px] font-extrabold leading-none tracking-[-0.045em] text-maroon lowercase sm:text-2xl">
-              {companyName}
-            </span>
-            <span className="mt-0.5 block truncate text-right text-[10px] font-medium text-ink-muted">
-              by Ankit Patel
-            </span>
-          </div>
+        <Link href="/" className="shrink-0">
+          <BrandLogo name={companyName} logoUrl={logoUrl} size="md" />
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">

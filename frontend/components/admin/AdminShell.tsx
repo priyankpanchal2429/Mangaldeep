@@ -19,6 +19,7 @@ import {
 import { useAdminLogout, useAdminMe } from '@/features/auth/hooks';
 import { useSettings } from '@/features/settings/hooks';
 import { useToast } from '@/components/ui/Toast';
+import { BrandLogo } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 const NAV_ITEMS = [
@@ -91,12 +92,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const SidebarContent = (
     <div className="flex h-full flex-col bg-maroon-dark text-white">
       <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
-        <div>
-          <p className="font-sans text-2xl font-extrabold tracking-[-0.04em] text-white lowercase leading-none">
-            {brandName}
-          </p>
-          <p className="text-[10px] text-gold-light text-right mt-0.5">by Ankit Patel</p>
-        </div>
+        <BrandLogo name={brandName} variant="inverse" size="md" />
         <button
           type="button"
           className="lg:hidden flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 cursor-pointer"
@@ -185,12 +181,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <Menu className="h-4 w-4" strokeWidth={1.8} />
             </button>
             <div className="lg:hidden min-w-0">
-              <span className="block font-sans text-lg font-extrabold tracking-[-0.04em] text-maroon leading-none lowercase truncate">
-                {brandName}
-              </span>
-              <span className="block text-[10px] font-medium text-ink-muted text-right leading-tight">
-                by Ankit Patel
-              </span>
+              <BrandLogo name={brandName} size="sm" />
             </div>
           </div>
 

@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { WebsiteSettings } from '@/types';
+import { BrandLogo } from '@/components/ui';
 
 export function CustomerFooter({
   companyName,
@@ -20,12 +21,7 @@ export function CustomerFooter({
     <footer className="border-t border-border-soft bg-surface text-charcoal pb-24 md:pb-0">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="space-y-2.5">
-          <div className="inline-block">
-            <h3 className="font-sans text-2xl font-extrabold tracking-[-0.04em] text-maroon lowercase leading-none">
-              {companyName}
-            </h3>
-            <p className="text-[11px] font-medium text-ink-muted text-right mt-0.5">by Ankit Patel</p>
-          </div>
+          <BrandLogo name={companyName} logoUrl={settings?.logo?.url} size="md" />
           <p className="text-sm text-ink-muted leading-relaxed max-w-sm">
             {settings?.description ||
               'Curated Indian traditional wear — sarees, chaniya choli, blouses, dupattas, lehengas, and ethnic accessories.'}

@@ -11,3 +11,4 @@ export { Skeleton, ProductCardSkeleton } from './Skeleton';
 export { EmptyState } from './EmptyState';
 export { Card } from './Card';
 export { ToastProvider, useToast } from './Toast';
+export { BrandLogo } from './BrandLogo';

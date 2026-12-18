@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Lock, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useAdminLogin, useAdminMe } from '@/features/auth/hooks';
-import { Button, FieldWrapper, Input, useToast } from '@/components/ui';
+import { BrandLogo, Button, FieldWrapper, Input, useToast } from '@/components/ui';
 import { baseInputClass } from '@/components/ui/FieldWrapper';
 import { cn } from '@/lib/cn';
 
@@ -49,17 +49,9 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-ivory-deep flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-3xl border border-border-soft bg-white shadow-elevated overflow-hidden">
+      <div className="w-full max-w-md rounded-3xl border border-border-soft bg-surface shadow-elevated overflow-hidden">
         <div className="bg-maroon-dark px-8 py-8 text-center text-white">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 border border-white/15">
-            <Lock className="h-5 w-5 text-white" strokeWidth={1.7} />
-          </div>
-          <div className="inline-block">
-            <h1 className="font-sans text-3xl font-extrabold tracking-[-0.04em] lowercase leading-none">
-              mangaldeep
-            </h1>
-            <p className="mt-1 text-[11px] text-gold-light text-right">by Ankit Patel</p>
-          </div>
+          <BrandLogo name="mangaldeep" variant="inverse" size="lg" />
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="p-7 space-y-4">
