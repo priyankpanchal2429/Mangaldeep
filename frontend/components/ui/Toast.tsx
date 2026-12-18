@@ -48,14 +48,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="fixed bottom-20 md:bottom-5 right-4 left-4 md:left-auto z-[70] flex flex-col gap-2 md:w-96 pointer-events-none"
+        className="fixed bottom-20 md:bottom-5 right-4 left-4 md:left-auto z-[120] flex flex-col gap-2 md:w-96 pointer-events-none"
         aria-live="polite"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             className={cn(
-              'pointer-events-auto flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-elevated bg-white',
+              'pointer-events-auto flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-elevated bg-surface',
               toast.variant === 'success' && 'border-[#C3DFCD] text-success',
               toast.variant === 'error' && 'border-[#E3BDC0] text-danger',
               toast.variant === 'info' && 'border-border-strong text-charcoal'

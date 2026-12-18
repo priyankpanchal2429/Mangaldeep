@@ -33,9 +33,11 @@ export function BannerFormModal({
   const [placement, setPlacement] = useState<BannerPlacement>('hero');
   const [displayOrder, setDisplayOrder] = useState('1');
   const [active, setActive] = useState(true);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    setFormError(null);
     if (editing) {
       setTitle(editing.title);
       setDescription(editing.description);
@@ -57,10 +59,22 @@ export function BannerFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!image) {
-      toast.error('Please upload a banner image.');
+    setFormError(null);
+
+    if (title.trim().length < 2) {
+      const msg = 'Please enter a banner heading (at least 2 characters).';
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
+
+    if (!image) {
+      const msg = 'Please upload a banner image before creating the banner.';
+      setFormError(msg);
+      toast.error(msg);
+      return;
+    }
+
     await onSubmit({
       title: title.trim(),
       description: description.trim(),
@@ -75,6 +89,11 @@ export function BannerFormModal({
   return (
     <Modal open={open} onClose={onClose} title={editing ? 'Edit Banner' : 'Add Banner'} maxWidth="lg">
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+        {formError && (
+          <div className="rounded-xl border border-[#E3BDC0] bg-[#FDF2F2] px-3.5 py-2.5 text-xs font-semibold text-danger">
+            {formError}
+          </div>
+        )}
         <Input
           id="ban-title"
           label="Heading"

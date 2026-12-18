@@ -48,7 +48,7 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'lg', childre
   // Portal to document.body so modals are never trapped inside backdrop-blur sticky headers
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-charcoal/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
