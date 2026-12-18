@@ -9,7 +9,7 @@ import {
   DEFAULT_CATEGORIES,
   DEFAULT_HOMEPAGE_SECTIONS,
   DEFAULT_SETTINGS,
-} from '../constants/defaults';
+} from '../constants';
 
 /**
  * Idempotent seed script enforcing identical baseline schema keys across dev, staging, and prod.

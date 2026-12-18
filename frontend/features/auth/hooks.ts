@@ -13,14 +13,6 @@ export function useAdminMe() {
   });
 }
 
-export function useDashboardStats() {
-  return useQuery({
-    queryKey: QUERY_KEYS.dashboardStats,
-    queryFn: authApi.getDashboardStats,
-    staleTime: 10_000,
-  });
-}
-
 export function useAdminLogin() {
   const qc = useQueryClient();
   return useMutation({

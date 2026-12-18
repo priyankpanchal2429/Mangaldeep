@@ -6,6 +6,7 @@ import { escapeRegex, isValidObjectId, normalizeSku, slugify } from '../utils/st
 import { SettingsService } from './settings.service';
 import { UploadService } from './upload.service';
 import { CatalogVersionService } from './catalogVersion.service';
+import { serializeProduct } from './product.serializer';
 
 export interface ProductListParams {
   q?: string;
@@ -30,48 +31,6 @@ const SORT_MAP: Record<string, Record<string, SortOrder>> = {
   name_desc: { name: -1 },
   order: { displayOrder: 1, createdAt: -1 },
 };
-
-function serializeProduct(doc: Record<string, unknown>, redactPrice: boolean) {
-  const categoryRaw = doc.categoryId as Record<string, unknown> | undefined;
-  const images = Array.isArray(doc.images)
-    ? [...doc.images].sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0))
-    : [];
-
-  return {
-    id: String(doc._id ?? doc.id),
-    name: doc.name,
-    slug: doc.slug,
-    sku: doc.sku,
-    description: doc.description ?? '',
-    category:
-      categoryRaw && typeof categoryRaw === 'object' && '_id' in categoryRaw
-        ? {
-            id: String(categoryRaw._id),
-            name: categoryRaw.name,
-            slug: categoryRaw.slug,
-            active: categoryRaw.active,
-          }
-        : null,
-    categoryId:
-      categoryRaw && typeof categoryRaw === 'object' && '_id' in categoryRaw
-        ? String(categoryRaw._id)
-        : String(doc.categoryId),
-    images,
-    // Security rule: never leak prices in public API responses when showPrices is false
-    price: redactPrice ? null : (doc.price ?? null),
-    colors: doc.colors ?? [],
-    sizes: doc.sizes ?? [],
-    fabric: doc.fabric ?? '',
-    availability: doc.availability,
-    featured: Boolean(doc.featured),
-    newArrival: Boolean(doc.newArrival),
-    popular: Boolean(doc.popular),
-    displayOrder: Number(doc.displayOrder ?? 0),
-    active: Boolean(doc.active),
-    createdAt: doc.createdAt,
-    updatedAt: doc.updatedAt,
-  };
-}
 
 async function generateUniqueSlug(baseName: string, excludeId?: string): Promise<string> {
   const base = slugify(baseName) || 'product';

@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { AUTH_COOKIE_NAME } from '../constants/defaults';
+import { AUTH_COOKIE_NAME } from '../constants';
 import { env } from '../config/env';
 import { AuthService } from '../services/auth.service';
 import { asyncHandler } from '../utils/asyncHandler';

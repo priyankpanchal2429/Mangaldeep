@@ -1,5 +1,5 @@
 import { WebsiteSettings, IWebsiteSettings } from '../models/WebsiteSettings';
-import { DEFAULT_HOMEPAGE_SECTIONS, DEFAULT_SETTINGS } from '../constants/defaults';
+import { DEFAULT_HOMEPAGE_SECTIONS, DEFAULT_SETTINGS } from '../constants';
 import { sanitizeWhatsappNumber } from '../utils/strings';
 import { UploadService } from './upload.service';
 import { CatalogVersionService } from './catalogVersion.service';

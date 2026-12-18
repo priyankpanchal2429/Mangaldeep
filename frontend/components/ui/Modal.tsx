@@ -2,8 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
-import { cn } from '@/lib/formatters';
-import { Button } from './Button';
+import { cn } from '@/lib/cn';
 
 interface ModalProps {
   open: boolean;
@@ -72,46 +71,5 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'lg', childre
         <div className="overflow-y-auto px-5 py-5 flex-1">{children}</div>
       </div>
     </div>
-  );
-}
-
-interface ConfirmDialogProps {
-  open: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-  title: string;
-  description: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  danger?: boolean;
-  loading?: boolean;
-  children?: React.ReactNode;
-}
-
-export function ConfirmDialog({
-  open,
-  onClose,
-  onConfirm,
-  title,
-  description,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
-  danger = true,
-  loading = false,
-  children,
-}: ConfirmDialogProps) {
-  return (
-    <Modal open={open} onClose={onClose} title={title} maxWidth="md">
-      <p className="text-sm text-ink-muted leading-relaxed">{description}</p>
-      {children && <div className="mt-4">{children}</div>}
-      <div className="mt-6 flex items-center justify-end gap-3">
-        <Button variant="ghost" onClick={onClose} disabled={loading}>
-          {cancelLabel}
-        </Button>
-        <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>
-          {confirmLabel}
-        </Button>
-      </div>
-    </Modal>
   );
 }

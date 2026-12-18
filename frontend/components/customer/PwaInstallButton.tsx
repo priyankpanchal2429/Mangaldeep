@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Download, Share, PlusSquare } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
+import { Button, Modal } from '@/components/ui';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;

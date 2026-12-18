@@ -11,25 +11,30 @@
 2. Uploads are stored under the `mangaldeep/` folder prefix (`products`, `categories`, `banners`, `brand`).
 
 ## 3. Backend on Render
-1. New **Web Service** → connect repo → set **Root Directory** to `backend`.
-2. Build Command: `npm install && npm run build`
-3. Start Command: `npm start`
-4. Health Check Path: `/api/health`
-5. Add every env var from [ENV_PARITY.md](ENV_PARITY.md) (`NODE_ENV=production`, `COOKIE_SECURE=true`, `TRUST_PROXY=1`).
-6. Run the initial seed once via Render Shell:
-   ```bash
-   npm run seed
-   ```
-7. **Cold-start warning:** Render Free tier sleeps after 15 minutes (~30–60s cold wake). Use Starter tier (always-on) so QR-code scans in-store open instantly.
+1. New **Web Service** → connect repo (`main` branch).
+2. Recommended Render build settings (avoids Render Root Directory cwd quirks and ensures `typescript` devDependency is installed when `NODE_ENV=production`):
+   - **Root Directory:** *(leave blank)*
+   - **Build Command:** `cd /opt/render/project/src/backend && npm install --include=dev && npm run build`
+   - **Start Command:** `cd /opt/render/project/src/backend && npm start`
+   - **Health Check Path:** `/api/health`
+   - *(Note: if your Render service strictly honors `Root Directory: backend`, use `npm install --include=dev && npm run build` and `npm start`.)*
+3. Add every env var from [ENV_PARITY.md](ENV_PARITY.md) (`NODE_ENV=production`, `COOKIE_SECURE=true`, `TRUST_PROXY=1`, `FRONTEND_URL=https://mangaldeep-2zij.vercel.app`, `ALLOWED_ORIGINS=https://mangaldeep-2zij.vercel.app`, and `mangaldeep_prod` in `MONGODB_URI`).
+4. Run the initial seed once:
+   - **Render Shell (paid tier):**
+     ```bash
+     cd /opt/render/project/src/backend && node dist/scripts/seed.js
+     ```
+   - **Render Free Tier (no Shell access):** run `npm run seed` once locally from `backend/` pointing temporarily to `mangaldeep_prod`, then immediately switch local `backend/.env` back to `mangaldeep_dev`.
+5. **Cold-start warning:** Render Free tier sleeps after 15 minutes (~30–60s cold wake). Use Starter tier (always-on) so QR-code scans in-store open instantly.
 
 ## 4. Frontend on Vercel
 1. Import repo → set **Root Directory** to `frontend`.
-2. Framework Preset: **Next.js**.
+2. Framework Preset: **Next.js** (leave Install/Build/Output overrides at default).
 3. Environment Variables:
-   - `BACKEND_API_URL` = `https://<your-render-service>.onrender.com` (no trailing slash)
-   - `NEXT_PUBLIC_SITE_URL` = `https://<your-custom-domain>` (no trailing slash)
+   - `BACKEND_API_URL` = `https://mangaldeep.onrender.com` (no trailing slash)
+   - `NEXT_PUBLIC_SITE_URL` = `https://mangaldeep-2zij.vercel.app` (no trailing slash)
    - `NEXT_PUBLIC_API_URL` = `/api` (keeps HTTP-only cookies first-party across iOS Safari & Chrome)
-4. Deploy. Verify `https://<your-domain>/api/health` proxies to the Render backend.
+4. Deploy. Verify `https://mangaldeep-2zij.vercel.app/api/health` proxies to the Render backend.
 
 ## 5. Custom Domain & QR Code
 1. Bind your custom domain in Vercel.

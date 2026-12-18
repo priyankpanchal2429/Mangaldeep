@@ -11,7 +11,7 @@ import {
   bannerQuerySchema,
   createBannerSchema,
   updateBannerSchema,
-} from '../validators/schemas';
+} from '../validators/banner.validator';
 
 const router = Router();
 

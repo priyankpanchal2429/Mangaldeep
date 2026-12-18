@@ -1,20 +1,14 @@
 'use client';
 
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Download, ExternalLink, Copy, QrCode, ShieldCheck } from 'lucide-react';
 import { qrApi } from '@/features/qr/api';
-import { QUERY_KEYS } from '@/lib/constants';
-import { Button } from '@/components/ui/Button';
-import { Card, Skeleton } from '@/components/ui/Feedback';
-import { useToast } from '@/components/ui/Toast';
+import { useQrPreview } from '@/features/qr/hooks';
+import { Button, Card, Skeleton, useToast } from '@/components/ui';
 
 export default function AdminQrPage() {
   const toast = useToast();
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: QUERY_KEYS.qr,
-    queryFn: qrApi.getPreview,
-  });
+  const { data, isLoading, isError, refetch } = useQrPreview();
 
   const handleCopy = async () => {
     if (!data?.targetUrl) return;
@@ -67,9 +61,7 @@ export default function AdminQrPage() {
           <div className="space-y-4">
             <h2 className="font-display text-2xl font-semibold text-charcoal">Target Destination</h2>
             <div className="rounded-xl border border-border-soft bg-ivory-deep p-3.5 flex items-center justify-between gap-2">
-              <span className="font-mono text-xs text-charcoal truncate">
-                {data?.targetUrl ?? 'Loading...'}
-              </span>
+              <span className="font-mono text-xs text-charcoal truncate">{data?.targetUrl ?? 'Loading...'}</span>
               <div className="flex items-center gap-1 shrink-0">
                 <Button variant="ghost" size="icon" onClick={() => void handleCopy()} title="Copy URL">
                   <Copy className="h-4 w-4" />

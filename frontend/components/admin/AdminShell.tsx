@@ -19,7 +19,7 @@ import {
 import { useAdminLogout, useAdminMe } from '@/features/auth/hooks';
 import { useSettings } from '@/features/settings/hooks';
 import { useToast } from '@/components/ui/Toast';
-import { cn } from '@/lib/formatters';
+import { cn } from '@/lib/cn';
 
 const NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },

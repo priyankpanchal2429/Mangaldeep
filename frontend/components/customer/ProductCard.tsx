@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Product } from '@/types';
 import { AVAILABILITY_META } from '@/lib/constants';
 import { formatInrPrice } from '@/lib/formatters';
-import { Badge } from '@/components/ui/Feedback';
+import { Badge } from '@/components/ui';
 import { Image as ImageIcon } from 'lucide-react';
 
 interface ProductCardProps {

@@ -3,13 +3,10 @@
 import React, { useState } from 'react';
 import { Plus, Pencil, Trash2, FolderTree } from 'lucide-react';
 import { useCategories, useCategoryMutations } from '@/features/categories/hooks';
-import { Category, ImageAsset } from '@/types';
-import { Button } from '@/components/ui/Button';
-import { Input, Select, Textarea, Toggle } from '@/components/ui/FormControls';
-import { Badge, Card, EmptyState, Skeleton } from '@/components/ui/Feedback';
-import { ConfirmDialog, Modal } from '@/components/ui/Modal';
-import { SingleImageUploader } from '@/components/admin/ImageUploaders';
-import { useToast } from '@/components/ui/Toast';
+import { CategoryPayload } from '@/features/categories/api';
+import { CategoryFormModal } from '@/features/categories/components/CategoryFormModal';
+import { Category } from '@/types';
+import { Badge, Button, Card, ConfirmDialog, EmptyState, Select, Skeleton, useToast } from '@/components/ui';
 
 export default function AdminCategoriesPage() {
   const toast = useToast();
@@ -18,45 +15,10 @@ export default function AdminCategoriesPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [image, setImage] = useState<ImageAsset | null>(null);
-  const [displayOrder, setDisplayOrder] = useState('0');
-  const [active, setActive] = useState(true);
-
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [reassignId, setReassignId] = useState('');
 
-  const openCreate = () => {
-    setEditing(null);
-    setName('');
-    setDescription('');
-    setImage(null);
-    setDisplayOrder(String(categories.length + 1));
-    setActive(true);
-    setModalOpen(true);
-  };
-
-  const openEdit = (cat: Category) => {
-    setEditing(cat);
-    setName(cat.name);
-    setDescription(cat.description);
-    setImage(cat.image);
-    setDisplayOrder(String(cat.displayOrder));
-    setActive(cat.active);
-    setModalOpen(true);
-  };
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const payload = {
-      name: name.trim(),
-      description: description.trim(),
-      image,
-      displayOrder: Math.max(0, Number(displayOrder) || 0),
-      active,
-    };
-
+  const handleSave = async (payload: CategoryPayload) => {
     try {
       if (editing) {
         await updateCategory.mutateAsync({ id: editing.id, payload });
@@ -102,7 +64,12 @@ export default function AdminCategoriesPage() {
             Dynamically powers the customer navigation and product filtering.
           </p>
         </div>
-        <Button onClick={openCreate}>
+        <Button
+          onClick={() => {
+            setEditing(null);
+            setModalOpen(true);
+          }}
+        >
           <Plus className="h-4 w-4" />
           Add Category
         </Button>
@@ -120,7 +87,12 @@ export default function AdminCategoriesPage() {
           title="No categories found"
           description="Create categories such as Sarees, Chaniya Choli, Lehengas, and Dupattas."
           action={
-            <Button onClick={openCreate}>
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setModalOpen(true);
+              }}
+            >
               <Plus className="h-4 w-4" /> Add Category
             </Button>
           }
@@ -149,17 +121,20 @@ export default function AdminCategoriesPage() {
                 </div>
               </div>
               <div className="p-4 flex-1 flex flex-col">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="font-display text-2xl font-semibold text-charcoal leading-tight">{cat.name}</h2>
-                    <p className="text-xs text-ink-muted mt-0.5">{cat.productCount} product(s)</p>
-                  </div>
-                </div>
+                <h2 className="font-display text-2xl font-semibold text-charcoal leading-tight">{cat.name}</h2>
+                <p className="text-xs text-ink-muted mt-0.5">{cat.productCount} product(s)</p>
                 {cat.description && (
                   <p className="text-xs text-ink-muted mt-2 line-clamp-2 flex-1">{cat.description}</p>
                 )}
                 <div className="mt-4 pt-3 border-t border-border-soft flex items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" onClick={() => openEdit(cat)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(cat);
+                      setModalOpen(true);
+                    }}
+                  >
                     <Pencil className="h-3.5 w-3.5" /> Edit
                   </Button>
                   <Button
@@ -180,62 +155,14 @@ export default function AdminCategoriesPage() {
         </div>
       )}
 
-      <Modal
+      <CategoryFormModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit Category' : 'Add Category'}
-        maxWidth="lg"
-      >
-        <form onSubmit={(e) => void handleSave(e)} className="space-y-4">
-          <Input
-            id="cat-name"
-            label="Category Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Sarees"
-            required
-          />
-          <Textarea
-            id="cat-desc"
-            label="Description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Short description shown on category page..."
-          />
-          <SingleImageUploader
-            label="Category Image"
-            folder="categories"
-            value={image}
-            onChange={setImage}
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-            <Input
-              id="cat-order"
-              type="number"
-              min="0"
-              label="Display Order"
-              value={displayOrder}
-              onChange={(e) => setDisplayOrder(e.target.value)}
-            />
-            <div className="pt-4">
-              <Toggle
-                checked={active}
-                onChange={setActive}
-                label="Enabled"
-                description="Show in customer catalog"
-              />
-            </div>
-          </div>
-          <div className="flex justify-end gap-3 pt-3 border-t border-border-soft">
-            <Button variant="ghost" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" loading={createCategory.isPending || updateCategory.isPending}>
-              {editing ? 'Save Changes' : 'Create Category'}
-            </Button>
-          </div>
-        </form>
-      </Modal>
+        editing={editing}
+        defaultOrder={categories.length + 1}
+        saving={createCategory.isPending || updateCategory.isPending}
+        onSubmit={handleSave}
+      />
 
       <ConfirmDialog
         open={Boolean(deleting)}

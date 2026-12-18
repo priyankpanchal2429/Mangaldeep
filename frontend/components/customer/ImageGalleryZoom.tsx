@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, ZoomIn, X, Image as ImageIcon } from 'lucide-react';
 import { ProductImage } from '@/types';
-import { cn } from '@/lib/formatters';
+import { cn } from '@/lib/cn';
 
 interface ImageGalleryZoomProps {
   images: ProductImage[];

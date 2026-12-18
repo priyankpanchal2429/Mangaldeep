@@ -8,11 +8,7 @@ import { publicApiLimiter } from './config/rateLimit';
 import { sanitizeRequest } from './middleware/sanitize';
 import { csrfOriginCheck } from './middleware/csrf';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
-import authRoutes from './routes/auth.routes';
-import productRoutes from './routes/product.routes';
-import categoryRoutes from './routes/category.routes';
-import bannerRoutes from './routes/banner.routes';
-import systemRoutes from './routes/system.routes';
+import apiRouter from './routes';
 
 export function createApp() {
   const app = express();
@@ -34,12 +30,7 @@ export function createApp() {
   app.use(sanitizeRequest);
   app.use(csrfOriginCheck);
 
-  app.use('/api', publicApiLimiter);
-  app.use('/api', systemRoutes);
-  app.use('/api/auth', authRoutes);
-  app.use('/api/products', productRoutes);
-  app.use('/api/categories', categoryRoutes);
-  app.use('/api/banners', bannerRoutes);
+  app.use('/api', publicApiLimiter, apiRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

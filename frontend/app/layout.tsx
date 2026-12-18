@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
-import { Providers } from '@/components/Providers';
+import { Providers } from '@/components/providers/Providers';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({

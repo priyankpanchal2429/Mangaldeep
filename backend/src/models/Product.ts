@@ -1,5 +1,5 @@
 import { Schema, model, Document, Types } from 'mongoose';
-import { AVAILABILITY_STATUSES, AvailabilityStatus } from '../constants/defaults';
+import { AVAILABILITY_STATUSES, AvailabilityStatus } from '../constants';
 import { IProductImage, productImageSchema, baseJsonTransform } from './shared';
 
 export interface IProduct extends Document {

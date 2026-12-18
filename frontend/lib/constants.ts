@@ -1,4 +1,4 @@
-import { AvailabilityStatus } from '@/types';
+import type { AvailabilityStatus } from '../types';
 
 export const DEFAULT_BRAND_NAME = 'Mangaldeep';
 export const DEFAULT_PHONE = '+918155899991';

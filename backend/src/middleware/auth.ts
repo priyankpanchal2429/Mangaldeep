@@ -1,15 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { AUTH_COOKIE_NAME } from '../constants/defaults';
-import { AuthService, AuthTokenPayload } from '../services/auth.service';
+import { AUTH_COOKIE_NAME } from '../constants';
+import { AuthService } from '../services/auth.service';
 import { AppError } from '../utils/AppError';
-
-declare global {
-  namespace Express {
-    interface Request {
-      admin?: AuthTokenPayload;
-    }
-  }
-}
 
 function extractToken(req: Request): string | null {
   const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];

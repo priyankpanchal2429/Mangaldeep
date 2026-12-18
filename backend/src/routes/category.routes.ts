@@ -12,7 +12,7 @@ import {
   createCategorySchema,
   updateCategorySchema,
   deleteCategoryQuerySchema,
-} from '../validators/schemas';
+} from '../validators/category.validator';
 
 const router = Router();
 

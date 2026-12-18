@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, FolderTree } from 'lucide-react';
 import { useCategories } from '@/features/categories/hooks';
-import { EmptyState, Skeleton } from '@/components/ui/Feedback';
+import { EmptyState, Skeleton } from '@/components/ui';
 
 export default function CategoriesPage() {
   const { data: categories = [], isLoading } = useCategories(false);

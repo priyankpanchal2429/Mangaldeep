@@ -12,6 +12,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/__tests__/*.test.ts",
     "seed": "tsx src/scripts/seed.ts",
     "seed:dev-sample": "tsx src/scripts/seedDevSample.ts"
   },

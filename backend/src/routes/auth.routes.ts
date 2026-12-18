@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { loginController, logoutController, meController } from '../controllers/auth.controller';
 import { requireAuth } from '../middleware/auth';
 import { validate } from '../middleware/validate';
-import { loginSchema } from '../validators/schemas';
+import { loginSchema } from '../validators/auth.validator';
 import { loginRateLimiter } from '../config/rateLimit';
 
 const router = Router();

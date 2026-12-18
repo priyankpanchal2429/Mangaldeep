@@ -5,9 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Lock, ArrowLeft } from 'lucide-react';
 import { useAdminLogin, useAdminMe } from '@/features/auth/hooks';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/FormControls';
-import { useToast } from '@/components/ui/Toast';
+import { Button, Input, useToast } from '@/components/ui';
 
 export default function AdminLoginPage() {
   const router = useRouter();

@@ -3,9 +3,8 @@
 import React from 'react';
 import { Phone, MessageCircle, Mail, MapPin, Globe } from 'lucide-react';
 import { useSettings } from '@/features/settings/hooks';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Feedback';
-import { buildGeneralWhatsappUrl } from '@/lib/formatters';
+import { Button, Card } from '@/components/ui';
+import { buildGeneralWhatsappUrl } from '@/lib/whatsapp';
 import { DEFAULT_BRAND_NAME, DEFAULT_PHONE, DEFAULT_WHATSAPP } from '@/lib/constants';
 
 export default function ContactPage() {

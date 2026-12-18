@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/apiClient';
-import { AdminUser, DashboardStats } from '@/types';
+import { AdminUser } from '@/types';
 
 export const authApi = {
   async login(username: string, password: string): Promise<AdminUser> {
@@ -14,10 +14,5 @@ export const authApi = {
   async me(): Promise<AdminUser> {
     const res = await apiClient.get<{ admin: AdminUser }>('/auth/me');
     return res.data.admin;
-  },
-
-  async getDashboardStats(): Promise<DashboardStats> {
-    const res = await apiClient.get<DashboardStats>('/dashboard/stats');
-    return res.data;
   },
 };

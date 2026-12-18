@@ -14,9 +14,8 @@ import {
   QrCode,
   ArrowRight,
 } from 'lucide-react';
-import { useDashboardStats } from '@/features/auth/hooks';
-import { Badge, Card, EmptyState, Skeleton } from '@/components/ui/Feedback';
-import { Button } from '@/components/ui/Button';
+import { useDashboardStats } from '@/features/dashboard/hooks';
+import { Badge, Button, Card, EmptyState, Skeleton } from '@/components/ui';
 import { AVAILABILITY_META } from '@/lib/constants';
 import { formatInrPrice, formatShortDate } from '@/lib/formatters';
 

@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
-import { cn } from '@/lib/formatters';
+import { cn } from '@/lib/cn';
 
 type ToastVariant = 'success' | 'error' | 'info';
 

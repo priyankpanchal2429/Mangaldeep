@@ -12,7 +12,7 @@ import {
   createProductSchema,
   updateProductSchema,
   productQuerySchema,
-} from '../validators/schemas';
+} from '../validators/product.validator';
 
 const router = Router();
 

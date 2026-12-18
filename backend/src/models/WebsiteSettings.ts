@@ -4,7 +4,7 @@ import {
   DEFAULT_SETTINGS,
   HOMEPAGE_SECTION_KEYS,
   HomepageSectionKey,
-} from '../constants/defaults';
+} from '../constants';
 import { IImageAsset, imageAssetSchema, baseJsonTransform } from './shared';
 
 export interface IHomepageSection {

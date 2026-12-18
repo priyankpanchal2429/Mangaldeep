@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { cn } from '@/lib/formatters';
+import { cn } from '@/lib/cn';
 import { Loader2 } from 'lucide-react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -28,7 +28,10 @@ const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', loading = false, disabled, children, type = 'button', ...props }, ref) => (
+  (
+    { className, variant = 'primary', size = 'md', loading = false, disabled, children, type = 'button', ...props },
+    ref
+  ) => (
     <button
       ref={ref}
       type={type}
