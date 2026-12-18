@@ -184,8 +184,9 @@ export function CustomerFooter({
         </div>
       </div>
 
-      <p className="mt-3.5 text-center text-[11px] font-medium text-ink-muted">
-        {companyName} · by Ankit Patel · © {new Date().getFullYear()}
+      <p className="mt-3.5 text-center text-[11px] font-medium text-ink-muted tabular-nums">
+        {companyName} · by Ankit Patel · © {new Date().getFullYear()} · v
+        {process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'}
       </p>
     </footer>
   );

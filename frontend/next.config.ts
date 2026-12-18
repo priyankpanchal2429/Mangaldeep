@@ -1,9 +1,15 @@
 import type { NextConfig } from 'next';
+import pkg from './package.json';
 
 const backendOrigin = (process.env.BACKEND_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+const buildSha = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
+const appVersion = buildSha ? `${pkg.version} (${buildSha})` : pkg.version;
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  env: {
+    NEXT_PUBLIC_APP_VERSION: appVersion,
+  },
   experimental: {
     staleTimes: {
       dynamic: 0,
