@@ -12,3 +12,4 @@ export { EmptyState } from './EmptyState';
 export { Card } from './Card';
 export { ToastProvider, useToast } from './Toast';
 export { BrandLogo } from './BrandLogo';
+export { PinchZoom, type PinchZoomProps } from './PinchZoom';

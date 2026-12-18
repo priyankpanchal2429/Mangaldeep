@@ -47,6 +47,7 @@ export function PullToRefresh() {
   useEffect(() => {
     const handleTouchStart = (e: TouchEvent) => {
       if (refreshingRef.current || e.touches.length !== 1) return;
+      if (document.documentElement.getAttribute('data-pinch-zoomed') === 'true') return;
       if (window.scrollY > 0) return;
       if (shouldIgnoreTouchStart(e.target)) return;
 
