@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#5B1020"/>
+  <rect x="28" y="28" width="456" height="456" rx="56" fill="none" stroke="#B08D57" stroke-width="6" opacity="0.65"/>
+  <polygon points="256,74 438,256 256,438 74,256" fill="none" stroke="#DFC8A2" stroke-width="7"/>
+  <polygon points="256,102 410,256 256,410 102,256" fill="#420A16" stroke="#B08D57" stroke-width="3" opacity="0.9"/>
+  <text x="256" y="316" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="196" font-weight="600" fill="#FBF8F3" letter-spacing="-4">M</text>
+  <circle cx="256" cy="144" r="9" fill="#DFC8A2"/>
+  <circle cx="256" cy="368" r="9" fill="#DFC8A2"/>
+</svg>
