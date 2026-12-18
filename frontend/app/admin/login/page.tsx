@@ -49,7 +49,7 @@ export default function AdminLoginPage() {
             <Lock className="h-5 w-5 text-gold-light" />
           </div>
           <h1 className="font-display text-3xl font-semibold tracking-wide">Mangaldeep</h1>
-          <p className="mt-1 text-xs uppercase tracking-[0.22em] text-gold-light">Admin Access</p>
+          <p className="mt-1 text-xs text-gold-light">Admin access</p>
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="p-7 space-y-4">

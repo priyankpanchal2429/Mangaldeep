@@ -1,31 +1,47 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, MessageCircle, Share2, Tag } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Heart, MessageCircle, Share2, Tag } from 'lucide-react';
 import { useProduct } from '@/features/products/hooks';
 import { useSettings } from '@/features/settings/hooks';
+import { useSavedProducts } from '@/features/saved/useSavedProducts';
 import { ImageGalleryZoom } from '@/components/customer/ImageGalleryZoom';
-import { Badge, Button, EmptyState, Skeleton, useToast } from '@/components/ui';
+import { Button, EmptyState, Skeleton, useToast } from '@/components/ui';
 import { AVAILABILITY_META, DEFAULT_WHATSAPP } from '@/lib/constants';
 import { formatInrPrice } from '@/lib/formatters';
 import { buildProductWhatsappUrl, getCanonicalProductUrl } from '@/lib/whatsapp';
+import { cn } from '@/lib/cn';
 
 export function ProductDetailView({ slug }: { slug: string }) {
+  const router = useRouter();
   const toast = useToast();
   const { data: settings } = useSettings();
   const { data, isLoading, isError } = useProduct(slug);
+  const { isSaved, toggleSaved } = useSavedProducts();
+
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [descExpanded, setDescExpanded] = useState(false);
+
+  useEffect(() => {
+    const prod = data?.product;
+    if (!prod) return;
+    setSelectedSize(prod.sizes.length === 1 ? prod.sizes[0] : null);
+    setSelectedColor(prod.colors.length === 1 ? prod.colors[0] : null);
+  }, [data?.product]);
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-        <Skeleton className="aspect-[3/4] w-full rounded-2xl" />
-        <div className="space-y-4">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-12 w-4/5" />
-          <Skeleton className="h-6 w-28" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-12 w-full rounded-xl" />
+      <div className="mx-auto max-w-6xl md:px-6 md:py-10 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+        <Skeleton className="aspect-[3/4] w-full md:rounded-3xl" />
+        <div className="px-4 md:px-0 space-y-4">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-10 w-4/5" />
+          <Skeleton className="h-7 w-24" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-12 w-full rounded-full" />
         </div>
       </div>
     );
@@ -36,10 +52,10 @@ export function ProductDetailView({ slug }: { slug: string }) {
       <div className="mx-auto max-w-4xl px-4 sm:px-6 py-16">
         <EmptyState
           title="Product not found"
-          description="This item may have been removed or is temporarily unavailable."
+          description="This piece may have been removed or is temporarily unavailable."
           action={
             <Link href="/products">
-              <Button>Explore Collection</Button>
+              <Button>Explore collection</Button>
             </Link>
           }
         />
@@ -49,13 +65,22 @@ export function ProductDetailView({ slug }: { slug: string }) {
 
   const { product, showPrices } = data;
   const avail = AVAILABILITY_META[product.availability];
+  const saved = isSaved(product.id);
   const productUrl = getCanonicalProductUrl(product.slug);
+
   const whatsappUrl = buildProductWhatsappUrl({
     whatsappNumber: settings?.whatsappNumber || DEFAULT_WHATSAPP,
     productName: product.name,
     sku: product.sku,
     productUrl,
+    selectedSize,
+    selectedColor,
   });
+
+  const handleSave = () => {
+    const nowSaved = toggleSaved(product);
+    toast.info(nowSaved ? 'Saved to your shortlist' : 'Removed from saved');
+  };
 
   const handleShare = async () => {
     try {
@@ -67,146 +92,257 @@ export function ProductDetailView({ slug }: { slug: string }) {
         });
       } else {
         await navigator.clipboard.writeText(productUrl);
-        toast.success('Product link copied.');
+        toast.success('Product link copied');
       }
     } catch {
-      // User dismissed native share sheet
+      // User dismissed share sheet
     }
   };
 
+  const longDescription = product.description.length > 160;
+  const visibleDescription =
+    longDescription && !descExpanded
+      ? `${product.description.slice(0, 160).trim()}...`
+      : product.description;
+
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-12 space-y-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="pb-28 md:pb-12">
+      {/* Desktop Breadcrumb Bar */}
+      <div className="hidden md:flex mx-auto max-w-6xl items-center justify-between px-6 pt-6 pb-4">
         <Link
           href={product.category ? `/products?category=${product.category.slug}` : '/products'}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-maroon"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-maroon transition-colors"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to {product.category?.name ?? 'Collection'}
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
+          Back to {product.category?.name ?? 'collection'}
         </Link>
-        <button
-          type="button"
-          onClick={() => void handleShare()}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border-soft bg-white px-3 py-1.5 text-xs font-medium text-charcoal hover:border-gold cursor-pointer"
-        >
-          <Share2 className="h-3.5 w-3.5" />
-          Share
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSave}
+            aria-label={saved ? 'Remove from saved' : 'Save product'}
+            className={cn(
+              'inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-white px-3.5 text-xs font-medium cursor-pointer hover:bg-ivory-deep transition-colors',
+              saved ? 'text-maroon' : 'text-charcoal'
+            )}
+          >
+            <Heart className="h-3.5 w-3.5" strokeWidth={1.6} fill={saved ? 'currentColor' : 'none'} />
+            {saved ? 'Saved' : 'Save'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleShare()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-white px-3.5 text-xs font-medium text-charcoal cursor-pointer hover:bg-ivory-deep transition-colors"
+          >
+            <Share2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+            Share
+          </button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
-        <ImageGalleryZoom images={product.images} productName={product.name} />
-
-        <div className="space-y-6 md:sticky md:top-24">
-          <div className="space-y-2.5 border-b border-border-soft pb-5">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <Link
-                href={product.category ? `/products?category=${product.category.slug}` : '/products'}
-                className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-dark hover:text-maroon"
+      {/* Main Split (Mobile: edge-to-edge image + overlapping rounded-t-3xl sheet) */}
+      <div className="mx-auto max-w-6xl md:px-6 grid grid-cols-1 md:grid-cols-2 md:gap-10 lg:gap-14 items-start">
+        <div className="relative">
+          {/* Mobile Floating Top Bar */}
+          <div className="md:hidden fixed top-0 inset-x-0 z-30 flex items-center justify-between px-4 pt-4 pointer-events-none">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              aria-label="Go back"
+              className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white/92 backdrop-blur border border-border-soft text-charcoal cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.7} />
+            </button>
+            <div className="flex items-center gap-2 pointer-events-auto">
+              <button
+                type="button"
+                onClick={handleSave}
+                aria-label={saved ? 'Remove from saved' : 'Save product'}
+                className={cn(
+                  'flex h-10 w-10 items-center justify-center rounded-full bg-white/92 backdrop-blur border border-border-soft cursor-pointer',
+                  saved ? 'text-maroon' : 'text-charcoal'
+                )}
               >
-                {product.category?.name ?? 'Traditional Wear'}
-              </Link>
-              <Badge className={avail.badgeClass}>
-                <span className={`h-1.5 w-1.5 rounded-full ${avail.dotClass}`} />
-                {avail.label}
-              </Badge>
+                <Heart className="h-4 w-4" strokeWidth={1.7} fill={saved ? 'currentColor' : 'none'} />
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleShare()}
+                aria-label="Share product"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/92 backdrop-blur border border-border-soft text-charcoal cursor-pointer"
+              >
+                <Share2 className="h-4 w-4" strokeWidth={1.7} />
+              </button>
             </div>
+          </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-charcoal leading-tight">
-              {product.name}
-            </h1>
+          <ImageGalleryZoom images={product.images} productName={product.name} />
+        </div>
 
-            <p className="font-mono text-xs text-ink-muted inline-flex items-center gap-1.5">
-              <Tag className="h-3.5 w-3.5 text-gold-dark" />
-              Product Code: <strong className="text-charcoal">{product.sku}</strong>
-            </p>
+        {/* Overlapping White Detail Sheet (Matches Reference Screen 3) */}
+        <div className="relative z-10 -mt-7 md:mt-0 rounded-t-3xl md:rounded-3xl bg-white md:border md:border-border-soft px-5 pt-6 pb-8 md:p-8 space-y-6 md:sticky md:top-24">
+          {/* Meta row: Category / Status dot (NO fake star reviews) */}
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <Link
+              href={product.category ? `/products?category=${product.category.slug}` : '/products'}
+              className="text-ink-muted hover:text-maroon transition-colors"
+            >
+              {product.newArrival ? 'New season' : product.category?.name ?? 'Collection'}
+            </Link>
+            <span className="inline-flex items-center gap-1.5 font-medium text-charcoal">
+              <span className={cn('h-2 w-2 rounded-full', avail.dotClass)} />
+              {avail.label}
+            </span>
+          </div>
 
-            <div className="pt-2">
+          {/* Title Left + Price Right */}
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 space-y-1">
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold text-charcoal leading-[1.08] tracking-tight">
+                {product.name}
+              </h1>
+              <p className="text-xs text-ink-subtle font-mono">
+                Code: {product.sku}
+              </p>
+            </div>
+            <div className="shrink-0 text-right pt-1">
               {showPrices && product.price !== null ? (
-                <p className="text-2xl sm:text-3xl font-semibold text-maroon">
+                <p className="text-xl sm:text-2xl font-semibold text-charcoal tabular-nums">
                   {formatInrPrice(product.price)}
                 </p>
               ) : (
-                <p className="inline-block rounded-lg border border-border-strong bg-champagne px-3.5 py-2 text-sm font-medium text-maroon">
-                  Price available on WhatsApp inquiry
+                <p className="rounded-full bg-ivory-deep px-3 py-1 text-[11px] font-medium text-maroon whitespace-nowrap">
+                  Inquire for price
                 </p>
               )}
             </div>
           </div>
 
+          {/* Interactive Size Pills */}
+          {product.sizes.length > 0 && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-charcoal">Size</span>
+                {selectedSize && (
+                  <span className="text-xs text-ink-muted">{selectedSize}</span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {product.sizes.map((size) => {
+                  const active = selectedSize === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setSelectedSize(active ? null : size)}
+                      className={cn(
+                        'min-w-[44px] h-10 rounded-full px-4 text-xs font-medium transition-colors duration-150 cursor-pointer',
+                        active
+                          ? 'bg-maroon text-white'
+                          : 'bg-ivory-deep text-charcoal hover:bg-champagne'
+                      )}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Interactive Color Pills */}
+          {product.colors.length > 0 && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-charcoal">Color</span>
+                {selectedColor && (
+                  <span className="text-xs text-ink-muted">{selectedColor}</span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {product.colors.map((color) => {
+                  const active = selectedColor === color;
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => setSelectedColor(active ? null : color)}
+                      className={cn(
+                        'h-9 rounded-full px-4 text-xs font-medium transition-colors duration-150 cursor-pointer border',
+                        active
+                          ? 'bg-maroon text-white border-maroon'
+                          : 'bg-white text-charcoal border-border-soft hover:bg-ivory-deep'
+                      )}
+                    >
+                      {color}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Description with Read more */}
           {product.description && (
             <div className="space-y-1.5">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-charcoal">
-                Description
-              </h2>
+              <h2 className="text-xs font-semibold text-charcoal">Description</h2>
               <p className="text-sm text-ink-muted leading-relaxed whitespace-pre-line">
-                {product.description}
+                {visibleDescription}
+                {longDescription && (
+                  <button
+                    type="button"
+                    onClick={() => setDescExpanded((v) => !v)}
+                    className="ml-1.5 font-medium text-maroon hover:underline cursor-pointer"
+                  >
+                    {descExpanded ? 'Read less' : 'Read more'}
+                  </button>
+                )}
               </p>
             </div>
           )}
 
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl border border-border-soft bg-white p-4">
-            {product.fabric && (
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
-                  Fabric Details
-                </dt>
-                <dd className="mt-1 text-sm font-medium text-charcoal">{product.fabric}</dd>
-              </div>
-            )}
-            <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
-                Availability
-              </dt>
-              <dd className="mt-1 text-sm font-medium text-charcoal">{avail.label}</dd>
+          {/* Fabric Meta */}
+          {product.fabric && (
+            <div className="flex items-center justify-between gap-4 border-t border-border-soft pt-4 text-xs">
+              <span className="text-ink-muted">Fabric</span>
+              <span className="font-medium text-charcoal text-right">{product.fabric}</span>
             </div>
-            {product.colors.length > 0 && (
-              <div className="sm:col-span-2">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle mb-1.5">
-                  Available Colors
-                </dt>
-                <dd className="flex flex-wrap gap-2">
-                  {product.colors.map((color) => (
-                    <span
-                      key={color}
-                      className="rounded-full border border-border-soft bg-ivory px-3 py-1 text-xs font-medium text-charcoal"
-                    >
-                      {color}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            )}
-            {product.sizes.length > 0 && (
-              <div className="sm:col-span-2">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle mb-1.5">
-                  Available Sizes
-                </dt>
-                <dd className="flex flex-wrap gap-2">
-                  {product.sizes.map((size) => (
-                    <span
-                      key={size}
-                      className="rounded-lg border border-border-strong bg-champagne/60 px-3 py-1 text-xs font-medium text-maroon"
-                    >
-                      {size}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            )}
-          </dl>
+          )}
 
-          <div className="space-y-3 pt-1">
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="block">
-              <Button variant="whatsapp" size="lg" className="w-full h-14 text-base rounded-xl shadow-soft">
-                <MessageCircle className="h-5 w-5" />
+          {/* Desktop Action Row */}
+          <div className="hidden md:flex items-center gap-3 pt-2">
+            <div className="inline-flex h-12 items-center gap-1.5 rounded-full bg-ivory-deep px-4 text-xs font-mono text-charcoal shrink-0">
+              <Tag className="h-3.5 w-3.5 text-maroon" strokeWidth={1.6} />
+              {product.sku}
+            </div>
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+              <Button size="lg" className="w-full h-12 text-sm">
+                <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
                 Inquire on WhatsApp
               </Button>
             </a>
-            <p className="text-center text-xs text-ink-muted">
-              No online payment or cart needed — send this piece directly to Mangaldeep on WhatsApp for sizing, availability, and ordering details.
-            </p>
           </div>
+          <p className="hidden md:block text-center text-[11px] text-ink-subtle">
+            Digital catalog only — selected size &amp; color are included in your WhatsApp message
+          </p>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Action Bar (Matches Reference Screen 3) */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border-soft bg-white/96 backdrop-blur-md px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+        <div className="flex items-center gap-2.5">
+          <Link
+            href={product.category ? `/products?category=${product.category.slug}` : '/products'}
+            className="inline-flex h-12 items-center justify-center rounded-full bg-ivory-deep px-4 text-xs font-medium text-charcoal whitespace-nowrap shrink-0"
+          >
+            {product.category?.name ?? product.sku}
+          </Link>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-0">
+            <Button size="lg" className="w-full h-12 text-sm">
+              <MessageCircle className="h-4 w-4" strokeWidth={1.7} />
+              Inquire on WhatsApp
+            </Button>
+          </a>
         </div>
       </div>
     </div>

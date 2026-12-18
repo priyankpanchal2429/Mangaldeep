@@ -2,18 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import {
-  Shirt,
-  CheckCircle2,
-  EyeOff,
-  FolderTree,
-  PackageX,
-  Star,
-  Sparkles,
-  Plus,
-  QrCode,
-  ArrowRight,
-} from 'lucide-react';
+import { Shirt, Plus, QrCode, ArrowRight } from 'lucide-react';
 import { useDashboardStats } from '@/features/dashboard/hooks';
 import { Badge, Button, Card, EmptyState, Skeleton } from '@/components/ui';
 import { AVAILABILITY_META } from '@/lib/constants';
@@ -23,13 +12,13 @@ export default function AdminDashboardPage() {
   const { data: stats, isLoading, isError, refetch } = useDashboardStats();
 
   const kpis = [
-    { label: 'Total Products', value: stats?.totalProducts ?? 0, icon: Shirt, tone: 'text-maroon bg-champagne' },
-    { label: 'Active Products', value: stats?.activeProducts ?? 0, icon: CheckCircle2, tone: 'text-success bg-[#E9F3ED]' },
-    { label: 'Inactive Products', value: stats?.inactiveProducts ?? 0, icon: EyeOff, tone: 'text-ink-muted bg-ivory-deep' },
-    { label: 'Total Categories', value: stats?.totalCategories ?? 0, icon: FolderTree, tone: 'text-gold-dark bg-[#F7F1E5]' },
-    { label: 'Out of Stock', value: stats?.outOfStockProducts ?? 0, icon: PackageX, tone: 'text-danger bg-[#F8EAEB]' },
-    { label: 'Featured', value: stats?.featuredProducts ?? 0, icon: Star, tone: 'text-maroon bg-champagne' },
-    { label: 'New Arrivals', value: stats?.newArrivals ?? 0, icon: Sparkles, tone: 'text-gold-dark bg-[#F7F1E5]' },
+    { label: 'Total products', value: stats?.totalProducts ?? 0 },
+    { label: 'Active', value: stats?.activeProducts ?? 0 },
+    { label: 'Inactive', value: stats?.inactiveProducts ?? 0 },
+    { label: 'Categories', value: stats?.totalCategories ?? 0 },
+    { label: 'Out of stock', value: stats?.outOfStockProducts ?? 0 },
+    { label: 'Featured', value: stats?.featuredProducts ?? 0 },
+    { label: 'New arrivals', value: stats?.newArrivals ?? 0 },
   ];
 
   return (
@@ -66,28 +55,20 @@ export default function AdminDashboardPage() {
         </Card>
       )}
 
-      {/* KPI Grid */}
+      {/* KPI Grid — Quiet BoardUI-inspired stat cards: label + crisp tabular figure */}
       <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 sm:gap-4">
-        {kpis.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card key={item.label} className="p-4 flex flex-col gap-3">
-              <div className={`h-9 w-9 rounded-xl flex items-center justify-center ${item.tone}`}>
-                <Icon className="h-4 w-4" />
-              </div>
-              <div>
-                {isLoading ? (
-                  <Skeleton className="h-7 w-12 mb-1" />
-                ) : (
-                  <p className="font-display text-3xl font-semibold text-charcoal leading-none">
-                    {item.value}
-                  </p>
-                )}
-                <p className="text-xs text-ink-muted mt-1">{item.label}</p>
-              </div>
-            </Card>
-          );
-        })}
+        {kpis.map((item) => (
+          <Card key={item.label} className="p-4 flex flex-col justify-between gap-2">
+            <p className="text-xs font-medium text-ink-muted">{item.label}</p>
+            {isLoading ? (
+              <Skeleton className="h-8 w-12" />
+            ) : (
+              <p className="text-3xl font-semibold text-charcoal leading-none tabular-nums">
+                {item.value}
+              </p>
+            )}
+          </Card>
+        ))}
       </div>
 
       {/* Recently Added Products */}

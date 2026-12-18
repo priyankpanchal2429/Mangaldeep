@@ -41,6 +41,21 @@ describe('WhatsApp URL builder (real module)', () => {
     assert.ok(decoded.includes('Please share more details.'));
   });
 
+  it('includes optional selected size and color when provided', () => {
+    const url = buildProductWhatsappUrl({
+      whatsappNumber: '+918155899991',
+      productName: 'Bridal Lehenga',
+      sku: 'MD-LEH-001',
+      productUrl: 'https://mangaldeep-2zij.vercel.app/products/bridal-lehenga',
+      selectedSize: 'M',
+      selectedColor: 'Deep Maroon',
+    });
+
+    const decoded = decodeURIComponent(url.split('?text=')[1]);
+    assert.ok(decoded.includes('Preferred Size: M'));
+    assert.ok(decoded.includes('Preferred Color: Deep Maroon'));
+  });
+
   it('builds general inquiry URL with brand name', () => {
     const url = buildGeneralWhatsappUrl('+918155899991', 'Mangaldeep');
     assert.ok(url.startsWith('https://wa.me/918155899991?text='));

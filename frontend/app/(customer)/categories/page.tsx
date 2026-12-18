@@ -10,16 +10,13 @@ export default function CategoriesPage() {
   const { data: categories = [], isLoading } = useCategories(false);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-12 space-y-8">
-      <div className="border-b border-border-soft pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-dark">
-          Explore Mangaldeep
-        </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-semibold text-charcoal mt-1">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-5 pb-12 sm:py-12 space-y-6">
+      <div className="border-b border-border-soft pb-5">
+        <h1 className="font-display text-3xl sm:text-5xl font-semibold text-charcoal tracking-tight">
           Categories
         </h1>
         <p className="text-sm text-ink-muted mt-1 max-w-xl">
-          Browse our dynamically curated traditional Indian collections crafted for weddings, festivities, and timeless elegance.
+          Explore curated Indian traditional collections crafted for weddings, festivities, and timeless occasions.
         </p>
       </div>
 
@@ -41,14 +38,14 @@ export default function CategoriesPage() {
             <Link
               key={cat.id}
               href={`/products?category=${encodeURIComponent(cat.slug)}`}
-              className="group relative overflow-hidden rounded-2xl border border-border-soft bg-champagne aspect-[4/3] flex flex-col justify-end p-6 transition-all hover:border-gold hover:shadow-elevated"
+              className="group relative overflow-hidden rounded-3xl border border-border-soft bg-ivory-deep aspect-[4/3] flex flex-col justify-end p-6 transition-colors duration-150 hover:border-maroon/40"
             >
               {cat.image?.url ? (
                 <img
                   src={cat.image.url}
                   alt={cat.name}
                   loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-maroon to-maroon-dark" />

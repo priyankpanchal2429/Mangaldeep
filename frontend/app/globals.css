@@ -1,39 +1,41 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Mangaldeep Luxury Traditional Palette — Single Source of Truth */
-  --color-ivory: #FBF8F3;
-  --color-ivory-deep: #F6EFE4;
-  --color-champagne: #F1E8DA;
-  --color-border-soft: #E3D5C0;
-  --color-border-strong: #CBB69A;
+  /* Mangaldeep Luxury Editorial Palette — Crisp White/Linen + Deep Maroon + Warm Stone */
+  --color-ivory: #FAF8F5;
+  --color-ivory-deep: #F2EDE6;
+  --color-champagne: #EFE9DF;
+  --color-border-soft: rgba(31, 27, 26, 0.08);
+  --color-border-strong: rgba(31, 27, 26, 0.16);
 
-  --color-maroon: #5B1020;
-  --color-maroon-dark: #420A16;
-  --color-maroon-soft: #7B2235;
+  --color-maroon: #4A0E1B;
+  --color-maroon-dark: #320811;
+  --color-maroon-soft: #68182A;
 
   --color-gold: #B08D57;
-  --color-gold-dark: #8E6E3C;
+  --color-gold-dark: #8C6A34;
   --color-gold-light: #DFC8A2;
 
-  --color-charcoal: #1F1B1A;
-  --color-ink-muted: #6E635E;
-  --color-ink-subtle: #968981;
+  --color-charcoal: #1A1615;
+  --color-ink-muted: #5F5652;
+  --color-ink-subtle: #897E78;
 
   --color-success: #255A3E;
-  --color-warning: #9A6700;
+  --color-warning: #8C5E00;
   --color-danger: #8B1E24;
 
   --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  --radius-card: 0.75rem;
-  --shadow-soft: 0 4px 20px rgba(31, 27, 26, 0.05);
-  --shadow-elevated: 0 12px 36px rgba(66, 10, 22, 0.12);
+  --radius-card: 1rem;
+  --shadow-soft: 0 2px 12px rgba(26, 22, 21, 0.04);
+  --shadow-dock: 0 12px 32px rgba(26, 22, 21, 0.12), 0 2px 6px rgba(26, 22, 21, 0.06);
+  --shadow-elevated: 0 16px 40px rgba(26, 22, 21, 0.10);
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--color-ivory);
   color: var(--color-charcoal);
 }
@@ -50,20 +52,33 @@ body {
   font-family: var(--font-serif);
 }
 
-/* Subtle custom scrollbar */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly for horizontal pill & category strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Quiet desktop scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-ivory);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border-strong);
+  background: rgba(26, 22, 21, 0.18);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-gold);
+  background: rgba(74, 14, 27, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {

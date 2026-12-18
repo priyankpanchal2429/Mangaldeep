@@ -4,20 +4,16 @@ import React from 'react';
 import { cn } from '@/lib/cn';
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-lg bg-champagne/80', className)} aria-hidden="true" />;
+  return <div className={cn('rounded-xl bg-ivory-deep/90', className)} aria-hidden="true" />;
 }
 
 export function ProductCardSkeleton() {
   return (
-    <div className="rounded-xl border border-border-soft bg-white overflow-hidden">
-      <Skeleton className="aspect-[3/4] w-full rounded-none" />
-      <div className="p-3.5 space-y-2">
-        <Skeleton className="h-3 w-20" />
-        <Skeleton className="h-4 w-4/5" />
-        <div className="flex items-center justify-between pt-1">
-          <Skeleton className="h-4 w-16" />
-          <Skeleton className="h-5 w-20 rounded-full" />
-        </div>
+    <div className="space-y-2.5">
+      <Skeleton className="aspect-[3/4] w-full rounded-2xl" />
+      <div className="space-y-1.5 px-0.5">
+        <Skeleton className="h-3.5 w-4/5 rounded-md" />
+        <Skeleton className="h-3.5 w-20 rounded-md" />
       </div>
     </div>
   );

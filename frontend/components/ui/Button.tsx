@@ -11,20 +11,20 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary: 'bg-maroon text-ivory hover:bg-maroon-dark border border-maroon',
-  secondary: 'bg-champagne text-charcoal hover:bg-border-soft border border-border-soft',
-  outline: 'bg-transparent text-maroon border border-maroon/40 hover:bg-maroon/5',
-  ghost: 'bg-transparent text-charcoal hover:bg-champagne border border-transparent',
+  primary: 'bg-maroon text-white hover:bg-maroon-dark border border-maroon',
+  secondary: 'bg-ivory-deep text-charcoal hover:bg-champagne border border-border-soft',
+  outline: 'bg-white text-charcoal border border-border-strong hover:bg-ivory-deep',
+  ghost: 'bg-transparent text-charcoal hover:bg-ivory-deep border border-transparent',
   danger: 'bg-danger text-white hover:bg-[#6E151B] border border-danger',
   gold: 'bg-gold text-white hover:bg-gold-dark border border-gold',
-  whatsapp: 'bg-[#1D7A48] text-white hover:bg-[#166239] border border-[#1D7A48]',
+  whatsapp: 'bg-maroon text-white hover:bg-maroon-dark border border-maroon',
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'h-9 px-3 text-xs gap-1.5 rounded-lg',
-  md: 'h-10 px-4 text-sm gap-2 rounded-lg',
-  lg: 'h-12 px-6 text-sm font-medium gap-2 rounded-xl',
-  icon: 'h-10 w-10 p-0 rounded-lg justify-center',
+  sm: 'h-9 px-3.5 text-xs gap-1.5 rounded-full',
+  md: 'h-10 px-4 text-sm gap-2 rounded-xl',
+  lg: 'h-12 px-6 text-sm font-medium gap-2 rounded-full',
+  icon: 'h-10 w-10 p-0 rounded-full justify-center',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -37,9 +37,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center font-medium transition-colors cursor-pointer whitespace-nowrap',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory',
-        'disabled:opacity-55 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center font-medium cursor-pointer whitespace-nowrap',
+        'transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98]',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory',
+        'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
         variantClasses[variant],
         sizeClasses[size],
         className

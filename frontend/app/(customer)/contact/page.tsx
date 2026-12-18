@@ -17,10 +17,7 @@ export default function ContactPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-14 space-y-8">
       <div className="text-center space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-dark">
-          We&apos;d Love to Assist You
-        </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-semibold text-charcoal">
+        <h1 className="font-display text-4xl sm:text-5xl font-semibold text-charcoal tracking-tight">
           Contact {companyName}
         </h1>
         <p className="text-sm text-ink-muted max-w-lg mx-auto">

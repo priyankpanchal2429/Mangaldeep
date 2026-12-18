@@ -10,25 +10,30 @@ export function normalizeWhatsappDigits(phone?: string | null): string {
 
 /**
  * Build exact product inquiry WhatsApp URL required by the specification.
+ * Includes optional selected size/color when chosen on the product details sheet.
  */
 export function buildProductWhatsappUrl(params: {
   whatsappNumber?: string | null;
   productName: string;
   sku: string;
   productUrl: string;
+  selectedSize?: string | null;
+  selectedColor?: string | null;
 }): string {
   const digits = normalizeWhatsappDigits(params.whatsappNumber);
-  const message = [
+  const lines = [
     'Hello, I am interested in this product.',
     '',
     `Product: ${params.productName}`,
     `Product Code: ${params.sku}`,
-    `Product Link: ${params.productUrl}`,
-    '',
-    'Please share more details.',
-  ].join('\n');
+  ];
 
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  if (params.selectedSize) lines.push(`Preferred Size: ${params.selectedSize}`);
+  if (params.selectedColor) lines.push(`Preferred Color: ${params.selectedColor}`);
+
+  lines.push(`Product Link: ${params.productUrl}`, '', 'Please share more details.');
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
 /**

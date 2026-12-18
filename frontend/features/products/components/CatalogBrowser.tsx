@@ -2,14 +2,22 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useCategories } from '@/features/categories/hooks';
 import { useProducts } from '@/features/products/hooks';
 import { useSettings } from '@/features/settings/hooks';
 import { ProductCard } from '@/components/customer/ProductCard';
-import { Button, EmptyState, ProductCardSkeleton } from '@/components/ui';
-import { PRODUCT_SORT_OPTIONS } from '@/lib/constants';
+import { Button, EmptyState, Modal, ProductCardSkeleton } from '@/components/ui';
+import { AVAILABILITY_META, PRODUCT_SORT_OPTIONS } from '@/lib/constants';
+import { AvailabilityStatus } from '@/types';
 import { cn } from '@/lib/cn';
+
+const AVAILABILITY_OPTIONS: Array<{ value: '' | AvailabilityStatus; label: string }> = [
+  { value: '', label: 'Any availability' },
+  { value: 'in_stock', label: AVAILABILITY_META.in_stock.label },
+  { value: 'low_stock', label: AVAILABILITY_META.low_stock.label },
+  { value: 'made_to_order', label: AVAILABILITY_META.made_to_order.label },
+];
 
 function CatalogBrowserInner() {
   const router = useRouter();
@@ -26,6 +34,8 @@ function CatalogBrowserInner() {
   const [debouncedQ, setDebouncedQ] = useState(initialQ);
   const [category, setCategory] = useState(initialCategory);
   const [sort, setSort] = useState(initialSort);
+  const [availability, setAvailability] = useState<'' | AvailabilityStatus>('');
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -49,6 +59,7 @@ function CatalogBrowserInner() {
   const { data: productData, isLoading, isError, refetch } = useProducts({
     q: debouncedQ || undefined,
     category: category || undefined,
+    availability: availability || undefined,
     featured: featured || undefined,
     newArrival: newArrival || undefined,
     popular: popular || undefined,
@@ -69,70 +80,81 @@ function CatalogBrowserInner() {
     setSearchInput('');
     setDebouncedQ('');
     setCategory('');
+    setAvailability('');
     setSort('newest');
     setPage(1);
+    setFilterSheetOpen(false);
     router.push('/products');
   };
 
   const activeCategoryName = categories.find((c) => c.slug === category)?.name;
   const heading = featured
-    ? 'Featured Collections'
+    ? 'Featured'
     : newArrival
-    ? 'New Arrivals'
+    ? 'New arrivals'
     : popular
-    ? 'Most Loved Pieces'
-    : activeCategoryName || 'Our Collection';
+    ? 'Popular pieces'
+    : activeCategoryName || 'Collection';
 
-  const hasFilters = Boolean(debouncedQ || category || featured || newArrival || popular);
+  const hasFilters = Boolean(debouncedQ || category || availability || featured || newArrival || popular);
+  const activeSheetCount = (availability ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border-soft pb-6">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-dark">
-            Mangaldeep Digital Catalog
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold text-charcoal mt-1">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-4 pb-10 sm:py-10 space-y-4 sm:space-y-6">
+      {/* Minimal Header Bar (Reference Screen 2) */}
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          aria-label="Go back"
+          className="md:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white border border-border-soft text-charcoal hover:bg-ivory-deep cursor-pointer"
+        >
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
+        </button>
+
+        <div className="text-center md:text-left flex-1 min-w-0">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-charcoal tracking-tight truncate">
             {heading}
           </h1>
           {meta && !isLoading && (
-            <p className="text-xs text-ink-muted mt-1">{meta.total} curated piece(s) found</p>
+            <p className="text-xs text-ink-muted tabular-nums">
+              {meta.total} {meta.total === 1 ? 'piece' : 'pieces'}
+            </p>
           )}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
-          <div className="relative flex-1 sm:w-64">
-            <Search className="h-4 w-4 text-ink-subtle absolute left-3.5 top-3" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search name or SKU..."
-              className="w-full h-10 rounded-full border border-border-soft bg-white pl-10 pr-4 text-sm focus:border-maroon focus:outline-none focus:ring-2 focus:ring-gold/30"
-            />
-          </div>
-          <div className="relative flex items-center">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-ink-subtle absolute left-3.5 pointer-events-none" />
-            <select
-              value={sort}
-              onChange={(e) => {
-                setSort(e.target.value);
-                setPage(1);
-              }}
-              aria-label="Sort products"
-              className="h-10 w-full sm:w-44 rounded-full border border-border-soft bg-white pl-9 pr-4 text-sm text-charcoal focus:border-maroon focus:outline-none focus:ring-2 focus:ring-gold/30"
-            >
-              {sortOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+        <div className="w-10 md:hidden shrink-0" aria-hidden="true" />
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+      {/* Pill Search + Solid Maroon Filter Button */}
+      <div className="flex items-center gap-2.5">
+        <div className="relative flex-1">
+          <Search className="h-4 w-4 text-ink-subtle absolute left-4 top-3.5" strokeWidth={1.6} />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search name or SKU"
+            className="w-full h-11 rounded-full border border-border-soft bg-white pl-11 pr-4 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setFilterSheetOpen(true)}
+          aria-label="Filter and sort products"
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-maroon text-white hover:bg-maroon-dark transition-colors duration-150 cursor-pointer"
+        >
+          <SlidersHorizontal className="h-4 w-4" strokeWidth={1.7} />
+          {activeSheetCount > 0 && (
+            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-semibold text-white tabular-nums">
+              {activeSheetCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Scrollable Pill Category Chips */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         <button
           type="button"
           onClick={() => {
@@ -140,13 +162,13 @@ function CatalogBrowserInner() {
             setPage(1);
           }}
           className={cn(
-            'rounded-full border px-4 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer',
+            'rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
             category === ''
-              ? 'bg-maroon border-maroon text-ivory'
-              : 'bg-white border-border-soft text-charcoal hover:border-gold'
+              ? 'bg-maroon text-white'
+              : 'bg-ivory-deep text-charcoal hover:bg-champagne'
           )}
         >
-          All Categories
+          All
         </button>
         {categories.map((cat) => (
           <button
@@ -157,10 +179,10 @@ function CatalogBrowserInner() {
               setPage(1);
             }}
             className={cn(
-              'rounded-full border px-4 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer',
+              'rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
               category === cat.slug
-                ? 'bg-maroon border-maroon text-ivory'
-                : 'bg-white border-border-soft text-charcoal hover:border-gold'
+                ? 'bg-maroon text-white'
+                : 'bg-ivory-deep text-charcoal hover:bg-champagne'
             )}
           >
             {cat.name}
@@ -170,13 +192,15 @@ function CatalogBrowserInner() {
           <button
             type="button"
             onClick={clearAllFilters}
-            className="inline-flex items-center gap-1 rounded-full border border-danger/30 bg-[#F8EAEB] px-3 py-1.5 text-xs font-medium text-danger whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full bg-white border border-border-strong px-3 py-2 text-xs font-medium text-charcoal whitespace-nowrap hover:bg-ivory-deep cursor-pointer"
           >
-            <X className="h-3 w-3" /> Reset
+            <X className="h-3 w-3" strokeWidth={1.8} />
+            Reset
           </button>
         )}
       </div>
 
+      {/* 2-Column Mobile / 3-4 Column Desktop Grid */}
       {isError ? (
         <EmptyState
           title="Unable to load products"
@@ -191,12 +215,12 @@ function CatalogBrowserInner() {
         </div>
       ) : items.length === 0 ? (
         <EmptyState
-          icon={<Search className="h-5 w-5" />}
-          title="No pieces matched your search"
-          description="Try another product name, SKU code, or explore all available categories."
+          icon={<Search className="h-5 w-5" strokeWidth={1.5} />}
+          title="No matching pieces"
+          description="Try another name, SKU code, or clear your active filters."
           action={
             <Button variant="outline" onClick={clearAllFilters}>
-              View All Products
+              View all products
             </Button>
           }
         />
@@ -208,6 +232,7 @@ function CatalogBrowserInner() {
         </div>
       )}
 
+      {/* Pagination */}
       {meta && meta.totalPages > 1 && (
         <div className="flex items-center justify-center gap-3 pt-4">
           <Button
@@ -221,7 +246,7 @@ function CatalogBrowserInner() {
           >
             Previous
           </Button>
-          <span className="text-xs font-medium text-ink-muted">
+          <span className="text-xs font-medium text-ink-muted tabular-nums">
             Page {meta.page} of {meta.totalPages}
           </span>
           <Button
@@ -237,6 +262,73 @@ function CatalogBrowserInner() {
           </Button>
         </div>
       )}
+
+      {/* Filter & Sort Bottom Sheet Modal */}
+      <Modal
+        open={filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        title="Filter & sort"
+        maxWidth="md"
+      >
+        <div className="space-y-6">
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-medium text-ink-muted">Sort by</h3>
+            <div className="flex flex-wrap gap-2">
+              {sortOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => {
+                    setSort(opt.value);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    'rounded-full px-4 py-2 text-xs font-medium transition-colors duration-150 cursor-pointer',
+                    sort === opt.value
+                      ? 'bg-maroon text-white'
+                      : 'bg-ivory-deep text-charcoal hover:bg-champagne'
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-medium text-ink-muted">Availability</h3>
+            <div className="flex flex-wrap gap-2">
+              {AVAILABILITY_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value || 'any'}
+                  type="button"
+                  onClick={() => {
+                    setAvailability(opt.value);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    'rounded-full px-4 py-2 text-xs font-medium transition-colors duration-150 cursor-pointer',
+                    availability === opt.value
+                      ? 'bg-maroon text-white'
+                      : 'bg-ivory-deep text-charcoal hover:bg-champagne'
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 pt-2 border-t border-border-soft">
+            <Button variant="ghost" className="flex-1" onClick={clearAllFilters}>
+              Reset all
+            </Button>
+            <Button className="flex-1" onClick={() => setFilterSheetOpen(false)}>
+              Show results
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -245,7 +337,7 @@ export function CatalogBrowser() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((n) => (
             <ProductCardSkeleton key={n} />
           ))}

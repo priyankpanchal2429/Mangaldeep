@@ -85,7 +85,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
         <div>
           <p className="font-display text-2xl font-semibold tracking-wide text-ivory">{brandName}</p>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold-light">Admin Studio</p>
+          <p className="text-[11px] text-gold-light">Admin studio</p>
         </div>
         <button
           type="button"

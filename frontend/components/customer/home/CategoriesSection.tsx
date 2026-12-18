@@ -2,10 +2,12 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { Category, HomepageSection } from '@/types';
 import { Skeleton } from '@/components/ui';
 
+/**
+ * Circular thumbnail category strip matching the mobile fashion catalog reference.
+ */
 export function CategoriesSection({
   section,
   categories,
@@ -16,51 +18,53 @@ export function CategoriesSection({
   loading: boolean;
 }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 py-12 sm:py-16">
-      <div className="flex items-end justify-between gap-4 mb-7">
-        <div>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-charcoal">{section.title}</h2>
-          {section.subtitle && <p className="text-sm text-ink-muted mt-1">{section.subtitle}</p>}
-        </div>
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 py-4 sm:py-6">
+      <div className="flex items-center justify-between gap-4 mb-4">
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-charcoal tracking-tight">
+          {section.title}
+        </h2>
         <Link
           href="/categories"
-          className="text-xs font-semibold text-maroon hover:text-maroon-dark inline-flex items-center gap-1 shrink-0"
+          className="text-xs font-medium text-ink-muted hover:text-maroon transition-colors shrink-0"
         >
-          All Categories <ArrowRight className="h-3.5 w-3.5" />
+          See all
         </Link>
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {[1, 2, 3, 4].map((n) => (
-            <Skeleton key={n} className="h-44 rounded-2xl" />
+        <div className="flex gap-4 overflow-hidden">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <div key={n} className="flex flex-col items-center gap-2 shrink-0">
+              <Skeleton className="h-16 w-16 sm:h-20 sm:w-20 rounded-full" />
+              <Skeleton className="h-3 w-12 rounded-md" />
+            </div>
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div className="flex gap-4 sm:gap-6 overflow-x-auto pb-1 no-scrollbar">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               href={`/products?category=${encodeURIComponent(cat.slug)}`}
-              className="group relative overflow-hidden rounded-2xl border border-border-soft bg-champagne aspect-[4/3] flex flex-col justify-end p-4 transition-all hover:border-gold hover:shadow-elevated"
+              className="group flex flex-col items-center gap-2 shrink-0 w-[68px] sm:w-[88px] text-center"
             >
-              {cat.image?.url ? (
-                <img
-                  src={cat.image.url}
-                  alt={cat.name}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-maroon to-maroon-dark" />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/25 to-transparent" />
-              <div className="relative z-10 text-ivory">
-                <h3 className="font-display text-2xl font-semibold leading-tight">{cat.name}</h3>
-                <p className="text-[11px] text-gold-light mt-0.5">
-                  {cat.productCount} {cat.productCount === 1 ? 'piece' : 'pieces'}
-                </p>
+              <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-full overflow-hidden bg-ivory-deep border border-border-soft transition-colors duration-150 group-hover:border-maroon/40">
+                {cat.image?.url ? (
+                  <img
+                    src={cat.image.url}
+                    alt={cat.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-champagne font-display text-2xl font-semibold text-maroon">
+                    {cat.name.slice(0, 1)}
+                  </div>
+                )}
               </div>
+              <span className="text-[11px] sm:text-xs font-medium text-charcoal leading-tight line-clamp-1 group-hover:text-maroon transition-colors">
+                {cat.name}
+              </span>
             </Link>
           ))}
         </div>
