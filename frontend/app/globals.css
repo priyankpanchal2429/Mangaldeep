@@ -136,11 +136,11 @@ body {
 }
 
 @keyframes md-page-enter {
-  from {
+  0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.988);
+    transform: translate3d(22px, 0, 0) scale(0.992);
   }
-  to {
+  100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
@@ -159,8 +159,9 @@ body {
 }
 
 .md-page-enter {
-  transform-origin: top center;
-  animation: md-page-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transform-origin: center top;
+  will-change: transform, opacity;
+  animation: md-page-enter 440ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 @keyframes md-menu-enter {
