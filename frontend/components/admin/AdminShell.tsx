@@ -121,7 +121,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-ivory-deep">
       <PullToRefresh />
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-60 lg:shrink-0">
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-[264px] lg:shrink-0">
         <div className="flex h-full flex-col bg-maroon-dark text-white">
           <div className="px-5 py-6">
             <BrandLogo name={brandName} variant="inverse" size="md" />
@@ -214,7 +214,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-12 z-50 w-52 overflow-hidden rounded-2xl border border-border-soft bg-surface py-1.5 shadow-elevated">
+              <div className="absolute right-0 top-12 z-50 w-[232px] overflow-hidden rounded-2xl border border-border-soft bg-surface py-1.5 shadow-elevated">
                 <button
                   type="button"
                   onClick={() => {
@@ -289,7 +289,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex h-10 w-11 items-center justify-center rounded-full transition-colors duration-150',
+                  'flex h-10 w-12 items-center justify-center rounded-full transition-colors duration-150',
                   active ? 'bg-maroon text-white' : 'text-ink-muted hover:bg-ivory-deep hover:text-charcoal'
                 )}
               >
