@@ -174,12 +174,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border-soft bg-white/95 backdrop-blur-md px-4 sm:px-6 h-16">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border-soft bg-surface/95 backdrop-blur-md px-4 sm:px-6 h-16">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-soft bg-white text-charcoal hover:bg-ivory-deep cursor-pointer"
+              className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-soft bg-surface text-charcoal hover:bg-ivory-deep cursor-pointer"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" strokeWidth={1.8} />
@@ -224,7 +224,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/admin/qr"
               aria-label="Catalog QR code"
-              className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-soft bg-white text-maroon hover:bg-ivory-deep"
+              className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-soft bg-surface text-maroon hover:bg-ivory-deep"
             >
               <QrCode className="h-4 w-4" strokeWidth={1.7} />
             </Link>
@@ -240,7 +240,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="fixed bottom-4 inset-x-0 z-40 lg:hidden flex justify-center px-3 pb-[env(safe-area-inset-bottom)] pointer-events-none">
         <nav
           aria-label="Mobile admin navigation"
-          className="pointer-events-auto flex items-center gap-1 rounded-3xl bg-white border border-border-soft px-2 py-2 shadow-[0_12px_32px_rgba(20,26,22,0.12),0_2px_8px_rgba(20,26,22,0.05)] max-w-full"
+          className="pointer-events-auto flex items-center gap-1 rounded-3xl bg-surface border border-border-soft px-2 py-2 shadow-dock max-w-full"
         >
           {MOBILE_DOCK_ITEMS.map((item) => {
             const active = item.exact

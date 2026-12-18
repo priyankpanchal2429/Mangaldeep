@@ -64,7 +64,7 @@ export function FilterSortSheet({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md space-y-5 rounded-t-3xl border border-border-soft bg-white p-5 text-charcoal shadow-2xl sm:p-6 md:rounded-3xl"
+        className="w-full max-w-md space-y-5 rounded-t-3xl border border-border-soft bg-surface p-5 text-charcoal shadow-2xl sm:p-6 md:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3">

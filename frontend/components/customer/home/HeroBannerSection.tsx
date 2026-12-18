@@ -15,9 +15,22 @@ interface HeroBannerSectionProps {
   whatsappUrl: string;
 }
 
+interface StripCard {
+  id: string;
+  pill: string;
+  title: string;
+  subtitle?: string;
+  ctaLabel: string;
+  href: string;
+  imageUrl?: string;
+}
+
 /**
- * Swipeable rounded-3xl offer/hero banner carousel driven by real MongoDB banners:
- * Soft rose surface, white pill badge, bold left-aligned copy, crimson CTA, photo on right.
+ * Compact horizontally swipeable top card strip:
+ * - Mobile: 1 card + peek (w-[78%])
+ * - Tablet: 2 cards visible (sm:w-[47%])
+ * - Desktop: 3 cards side-by-side (lg:w-[32%])
+ * Pulls directly from MongoDB banners; falls back to 3 real collection links when empty.
  */
 export function HeroBannerSection({
   section,
@@ -26,132 +39,175 @@ export function HeroBannerSection({
   companyName,
   fallbackDescription,
 }: HeroBannerSectionProps) {
-  const [heroIndex, setHeroIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
-  const jumpTo = (index: number) => {
-    if (!banners.length) return;
-    const clamped = (index + banners.length) % banners.length;
-    setHeroIndex(clamped);
-    if (trackRef.current) {
-      trackRef.current.scrollTo({
-        left: clamped * trackRef.current.clientWidth,
-        behavior: 'smooth',
-      });
-    }
+  const cards: StripCard[] =
+    banners.length > 0
+      ? banners.map((b) => ({
+          id: b.id,
+          pill: 'New In',
+          title: b.title,
+          subtitle: b.description || undefined,
+          ctaLabel: 'Shop Now',
+          href: b.link || '/products',
+          imageUrl: b.image.url,
+        }))
+      : [
+          {
+            id: 'fallback-featured',
+            pill: 'Featured',
+            title: section.title || 'Signature Collection',
+            subtitle: section.subtitle || fallbackDescription || `Curated styles at ${companyName}`,
+            ctaLabel: 'Explore',
+            href: '/products?featured=true',
+          },
+          {
+            id: 'fallback-new',
+            pill: 'New Arrivals',
+            title: 'Fresh Drops',
+            subtitle: 'Latest festive & ethnic wear',
+            ctaLabel: 'Explore',
+            href: '/products?newArrival=true',
+          },
+          {
+            id: 'fallback-popular',
+            pill: 'Popular',
+            title: 'Most Loved',
+            subtitle: 'Customer favorite picks',
+            ctaLabel: 'Explore',
+            href: '/products?popular=true',
+          },
+        ];
+
+  const scrollByCards = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = Math.max(240, el.clientWidth * 0.72);
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
   };
 
-  const handleTrackScroll = () => {
+  const handleScroll = () => {
     const el = trackRef.current;
-    if (!el || !el.clientWidth || !banners.length) return;
-    const idx = Math.max(0, Math.min(banners.length - 1, Math.round(el.scrollLeft / el.clientWidth)));
-    if (idx !== heroIndex) setHeroIndex(idx);
+    if (!el || cards.length <= 1) return;
+    const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
+    const ratio = el.scrollLeft / maxScroll;
+    const idx = Math.max(0, Math.min(cards.length - 1, Math.round(ratio * (cards.length - 1))));
+    if (idx !== activeIndex) setActiveIndex(idx);
+  };
+
+  const jumpToCard = (idx: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const child = el.children[idx] as HTMLElement | undefined;
+    if (!child) return;
+    setActiveIndex(idx);
+    el.scrollTo({ left: child.offsetLeft, behavior: 'smooth' });
   };
 
   return (
     <section className="mx-auto max-w-7xl px-4 sm:px-6">
       {loading ? (
-        <Skeleton className="h-[220px] w-full rounded-3xl sm:h-[320px]" />
-      ) : banners.length > 0 ? (
-        <div className="relative overflow-hidden rounded-3xl border border-border-soft bg-champagne shadow-soft">
+        <div className="flex gap-3 overflow-hidden">
+          {[1, 2, 3].map((n) => (
+            <Skeleton
+              key={n}
+              className="h-[155px] w-[78%] shrink-0 rounded-2xl sm:h-[175px] sm:w-[47%] lg:w-[32%]"
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="relative">
           <div
             ref={trackRef}
-            onScroll={handleTrackScroll}
-            aria-label="Featured offers"
-            className="flex w-full overflow-x-auto snap-x snap-mandatory no-scrollbar"
+            onScroll={handleScroll}
+            aria-label="Featured collections and offers"
+            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 no-scrollbar"
           >
-            {banners.map((banner) => (
+            {cards.map((card) => (
               <div
-                key={banner.id}
-                className="flex min-h-[210px] w-full shrink-0 snap-start items-stretch sm:min-h-[300px] lg:min-h-[340px]"
+                key={card.id}
+                className="relative flex h-[155px] w-[78%] shrink-0 snap-start items-stretch overflow-hidden rounded-2xl border border-border-soft bg-champagne shadow-soft sm:h-[175px] sm:w-[47%] lg:w-[32%]"
               >
-                <div className="relative z-10 flex w-[62%] flex-col justify-center p-5 sm:w-[55%] sm:p-10 lg:p-12">
-                  <span className="mb-2.5 inline-flex w-fit items-center rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-maroon shadow-2xs sm:text-xs">
-                    New In
-                  </span>
-                  <h1 className="font-sans text-[22px] font-extrabold leading-[1.12] tracking-[-0.03em] text-charcoal sm:text-4xl lg:text-5xl">
-                    {banner.title}
-                  </h1>
-                  {banner.description && (
-                    <p className="mt-2 max-w-md line-clamp-2 text-[11px] leading-relaxed text-charcoal/75 sm:text-sm">
-                      {banner.description}
-                    </p>
-                  )}
-                  <div className="mt-4">
-                    <Link
-                      href={banner.link || '/products'}
-                      className="inline-flex h-10 items-center justify-center rounded-full bg-maroon px-5 text-xs font-bold text-white transition-colors duration-150 hover:bg-maroon-dark sm:h-11 sm:px-6 sm:text-sm"
-                    >
-                      Shop Now
-                    </Link>
+                <div
+                  className={
+                    card.imageUrl
+                      ? 'relative z-10 flex w-[62%] flex-col justify-between p-4'
+                      : 'relative z-10 flex w-full flex-col justify-between p-4'
+                  }
+                >
+                  <div>
+                    <span className="inline-flex w-fit items-center rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#8B1E24] shadow-2xs">
+                      {card.pill}
+                    </span>
+                    <h2 className="mt-1.5 font-sans text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-charcoal line-clamp-2 sm:text-lg">
+                      {card.title}
+                    </h2>
+                    {card.subtitle && (
+                      <p className="mt-1 text-[11px] leading-snug text-ink-muted line-clamp-1">
+                        {card.subtitle}
+                      </p>
+                    )}
                   </div>
+
+                  <Link
+                    href={card.href}
+                    className="inline-flex h-8 w-fit items-center justify-center rounded-full bg-maroon px-4 text-[11px] font-bold text-white transition-colors duration-150 hover:bg-maroon-dark"
+                  >
+                    {card.ctaLabel}
+                  </Link>
                 </div>
 
-                <div className="relative w-[38%] overflow-hidden sm:w-[45%]">
-                  <img
-                    src={banner.image.url}
-                    alt={banner.title}
-                    className="h-full w-full object-cover object-top"
-                  />
-                  <div className="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-champagne to-transparent sm:w-20" />
-                </div>
+                {card.imageUrl && (
+                  <div className="relative w-[38%] overflow-hidden">
+                    <img
+                      src={card.imageUrl}
+                      alt={card.title}
+                      className="h-full w-full object-cover object-top"
+                    />
+                    <div className="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-champagne to-transparent" />
+                  </div>
+                )}
               </div>
             ))}
           </div>
 
-          {banners.length > 1 && (
+          {cards.length > 2 && (
             <>
               <button
                 type="button"
-                onClick={() => jumpTo(heroIndex - 1)}
-                className="hidden sm:flex absolute left-3 top-1/2 z-20 h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/92 text-charcoal shadow-sm transition-colors hover:bg-white cursor-pointer"
-                aria-label="Previous banner"
+                onClick={() => scrollByCards(-1)}
+                className="hidden lg:flex absolute -left-3 top-1/2 z-20 h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border-soft bg-surface text-charcoal shadow-sm transition-colors hover:bg-ivory-deep cursor-pointer"
+                aria-label="Scroll banners left"
               >
-                <ChevronLeft className="h-4 w-4" strokeWidth={1.9} />
+                <ChevronLeft className="h-4 w-4" strokeWidth={2} />
               </button>
               <button
                 type="button"
-                onClick={() => jumpTo(heroIndex + 1)}
-                className="hidden sm:flex absolute right-3 top-1/2 z-20 h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/92 text-charcoal shadow-sm transition-colors hover:bg-white cursor-pointer"
-                aria-label="Next banner"
+                onClick={() => scrollByCards(1)}
+                className="hidden lg:flex absolute -right-3 top-1/2 z-20 h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border-soft bg-surface text-charcoal shadow-sm transition-colors hover:bg-ivory-deep cursor-pointer"
+                aria-label="Scroll banners right"
               >
-                <ChevronRight className="h-4 w-4" strokeWidth={1.9} />
+                <ChevronRight className="h-4 w-4" strokeWidth={2} />
               </button>
-              <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
-                {banners.map((b, i) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => jumpTo(i)}
-                    className={`h-1.5 rounded-full transition-[width,background-color] duration-150 cursor-pointer ${
-                      i === heroIndex ? 'w-5 bg-maroon' : 'w-1.5 bg-white/85'
-                    }`}
-                    aria-label={`Banner ${i + 1}`}
-                  />
-                ))}
-              </div>
             </>
           )}
-        </div>
-      ) : (
-        <div className="flex flex-col items-start gap-3 rounded-3xl border border-border-soft bg-champagne px-6 py-10 shadow-soft sm:py-14">
-          <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-bold text-maroon shadow-2xs">
-            New In • {companyName}
-          </span>
-          <h1 className="max-w-2xl font-sans text-3xl font-extrabold leading-[1.08] tracking-[-0.03em] text-charcoal sm:text-5xl">
-            {section.title}
-          </h1>
-          <p className="max-w-lg text-sm leading-relaxed text-charcoal/75">
-            {section.subtitle || fallbackDescription}
-          </p>
-          <div className="pt-1 flex flex-wrap gap-2.5">
-            <Link
-              href="/products"
-              className="inline-flex h-11 items-center justify-center rounded-full bg-maroon px-6 text-xs font-bold text-white transition-colors hover:bg-maroon-dark sm:text-sm"
-            >
-              Shop Now
-            </Link>
-          </div>
+
+          {cards.length > 1 && (
+            <div className="mt-2.5 flex justify-center gap-1.5">
+              {cards.map((card, i) => (
+                <button
+                  key={`${card.id}-dot`}
+                  type="button"
+                  onClick={() => jumpToCard(i)}
+                  className={`h-1.5 rounded-full transition-[width,background-color] duration-150 cursor-pointer ${
+                    i === activeIndex ? 'w-5 bg-maroon' : 'w-1.5 bg-border-strong'
+                  }`}
+                  aria-label={`Go to card ${i + 1}`}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>

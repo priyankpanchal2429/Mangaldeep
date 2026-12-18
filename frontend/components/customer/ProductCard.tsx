@@ -44,7 +44,7 @@ export function ProductCard({ product, showPrices }: ProductCardProps) {
       : null;
 
   return (
-    <article className="group relative flex flex-col rounded-2xl overflow-hidden bg-white border border-border-soft shadow-soft transition-shadow duration-200 hover:shadow-md hover:border-border-strong">
+    <article className="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-border-soft shadow-soft transition-shadow duration-200 hover:shadow-md hover:border-border-strong">
       {/* 44x44 accessible tap target around crisp 32x32 visual pill (sibling to Link) */}
       <button
         type="button"

@@ -122,7 +122,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
             onClick={handleSave}
             aria-label={saved ? 'Remove from saved' : 'Save product'}
             className={cn(
-              'inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-white px-3.5 text-xs font-medium cursor-pointer hover:bg-ivory-deep transition-colors',
+              'inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-surface px-3.5 text-xs font-medium cursor-pointer hover:bg-ivory-deep transition-colors',
               saved ? 'text-maroon' : 'text-charcoal'
             )}
           >
@@ -132,7 +132,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
           <button
             type="button"
             onClick={() => void handleShare()}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-white px-3.5 text-xs font-medium text-charcoal cursor-pointer hover:bg-ivory-deep transition-colors"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-surface px-3.5 text-xs font-medium text-charcoal cursor-pointer hover:bg-ivory-deep transition-colors"
           >
             <Share2 className="h-3.5 w-3.5" strokeWidth={1.6} />
             Share
@@ -187,7 +187,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
         />
 
         {/* Overlapping White Detail Sheet */}
-        <div className="relative z-10 -mt-6 md:mt-0 rounded-t-3xl md:rounded-3xl bg-white md:border md:border-border-soft px-5 pt-6 pb-8 md:p-8 space-y-5 md:sticky md:top-24">
+        <div className="relative z-10 -mt-6 md:mt-0 rounded-t-3xl md:rounded-3xl bg-surface md:border md:border-border-soft px-5 pt-6 pb-8 md:p-8 space-y-5 md:sticky md:top-24">
           {/* Meta row: Category / Status dot (NO fake star reviews) */}
           <div className="flex items-center justify-between gap-2 text-xs">
             <Link
@@ -278,7 +278,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
                         'h-9 rounded-full px-4 text-xs font-medium transition-colors duration-150 cursor-pointer border',
                         active
                           ? 'bg-maroon text-white border-maroon'
-                          : 'bg-white text-charcoal border-border-soft hover:bg-ivory-deep'
+                          : 'bg-surface text-charcoal border-border-soft hover:bg-ivory-deep'
                       )}
                     >
                       {color}
@@ -336,7 +336,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
       </div>
 
       {/* Mobile Sticky Bottom Action Bar (Matches Reference Screen 3) */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border-soft bg-white/96 backdrop-blur-md px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border-soft bg-surface/96 backdrop-blur-md px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
         <div className="flex items-center gap-2.5">
           <Link
             href={product.category ? `/products?category=${product.category.slug}` : '/products'}

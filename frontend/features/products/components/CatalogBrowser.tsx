@@ -101,7 +101,7 @@ function CatalogBrowserInner() {
           type="button"
           onClick={() => router.back()}
           aria-label="Go back"
-          className="md:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white border border-border-soft text-charcoal hover:bg-ivory-deep cursor-pointer"
+          className="md:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface border border-border-soft text-charcoal hover:bg-ivory-deep cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
         </button>
@@ -129,7 +129,7 @@ function CatalogBrowserInner() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search name or SKU"
-            className="w-full h-11 rounded-full border border-border-soft bg-white pl-11 pr-4 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
+            className="w-full h-11 rounded-full border border-border-soft bg-surface pl-11 pr-4 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
           />
         </div>
         <button
@@ -186,7 +186,7 @@ function CatalogBrowserInner() {
           <button
             type="button"
             onClick={clearAllFilters}
-            className="inline-flex items-center gap-1 rounded-full bg-white border border-border-strong px-3 py-2 text-xs font-medium text-charcoal whitespace-nowrap hover:bg-ivory-deep cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full bg-surface border border-border-strong px-3 py-2 text-xs font-medium text-charcoal whitespace-nowrap hover:bg-ivory-deep cursor-pointer"
           >
             <X className="h-3 w-3" strokeWidth={1.8} />
             Reset

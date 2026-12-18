@@ -58,11 +58,11 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'lg', childre
     >
       <div
         className={cn(
-          'w-full bg-white border border-border-soft shadow-elevated rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden',
+          'w-full bg-surface border border-border-soft shadow-elevated rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden',
           maxWidthMap[maxWidth]
         )}
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-border-soft bg-white">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-border-soft bg-surface">
           <div className="min-w-0">
             <h2 className="font-sans text-lg font-bold text-charcoal leading-tight tracking-[-0.02em]">
               {title}

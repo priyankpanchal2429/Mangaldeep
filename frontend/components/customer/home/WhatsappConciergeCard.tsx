@@ -13,7 +13,7 @@ export function WhatsappConciergeCard({
 }) {
   return (
     <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-4 pb-10 sm:py-10">
-      <div className="rounded-3xl border border-border-soft bg-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+      <div className="rounded-3xl border border-border-soft bg-surface p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <div className="space-y-1 max-w-xl">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-charcoal tracking-tight">
             Need help with sizing or customization?

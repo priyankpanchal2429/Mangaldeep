@@ -125,13 +125,13 @@ export default function CustomerHomePage() {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search sarees, lehengas, SKU"
-              className="w-full h-11 rounded-full bg-white border border-border-soft pl-11 pr-4 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
+              className="w-full h-11 rounded-full bg-surface border border-border-soft pl-11 pr-4 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
             />
           </div>
           <Link
             href="/products"
             aria-label="Open filters"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white border border-border-soft text-charcoal hover:bg-ivory-deep transition-colors duration-150"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface border border-border-soft text-charcoal hover:bg-ivory-deep transition-colors duration-150"
           >
             <SlidersHorizontal className="h-4 w-4" strokeWidth={1.6} />
           </Link>

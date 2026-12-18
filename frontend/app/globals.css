@@ -1,24 +1,75 @@
 @import "tailwindcss";
 
+:root {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --ivory-deep: #FCF7F7;
+  --champagne: #F7E6E7;
+  --border-soft: #E5CFD1;
+  --border-strong: #D6B7BA;
+
+  --maroon: #8B1E24;
+  --maroon-dark: #6D1318;
+  --maroon-soft: #A92B3D;
+
+  --gold: #B02E42;
+  --gold-dark: #8B1E24;
+  --gold-light: #F2D8DC;
+
+  --charcoal: #1F1113;
+  --ink-muted: #5C4144;
+  --ink-subtle: #6E4E52;
+
+  --shadow-soft-val: 0 4px 16px rgba(84, 20, 24, 0.06);
+  --shadow-dock-val: 0 12px 32px rgba(84, 20, 24, 0.14), 0 2px 8px rgba(84, 20, 24, 0.06);
+  --shadow-elevated-val: 0 16px 40px rgba(84, 20, 24, 0.09);
+}
+
+html.dark {
+  --bg: #160E0F;
+  --surface: #1E1315;
+  --ivory-deep: #28191C;
+  --champagne: #351F23;
+  --border-soft: #4A2F33;
+  --border-strong: #613D42;
+
+  --maroon: #D93842;
+  --maroon-dark: #C42B35;
+  --maroon-soft: #FF949B;
+
+  --gold: #D93842;
+  --gold-dark: #C42B35;
+  --gold-light: #4A2F33;
+
+  --charcoal: #FDF6F6;
+  --ink-muted: #D7C0C2;
+  --ink-subtle: #C5A6A9;
+
+  --shadow-soft-val: 0 10px 26px rgba(0, 0, 0, 0.35);
+  --shadow-dock-val: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --shadow-elevated-val: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
 @theme inline {
-  /* Crisp White + Warm Rose + Crimson (Both Customer & Admin) */
-  --color-ivory: #FFFFFF;
-  --color-ivory-deep: #FCF7F7;
-  --color-champagne: #F7E6E7;
-  --color-border-soft: #E5CFD1;
-  --color-border-strong: #D6B7BA;
+  /* Semantic tokens driven by :root / html.dark */
+  --color-ivory: var(--bg);
+  --color-surface: var(--surface);
+  --color-ivory-deep: var(--ivory-deep);
+  --color-champagne: var(--champagne);
+  --color-border-soft: var(--border-soft);
+  --color-border-strong: var(--border-strong);
 
-  --color-maroon: #8B1E24;
-  --color-maroon-dark: #6D1318;
-  --color-maroon-soft: #A92B3D;
+  --color-maroon: var(--maroon);
+  --color-maroon-dark: var(--maroon-dark);
+  --color-maroon-soft: var(--maroon-soft);
 
-  --color-gold: #B02E42;
-  --color-gold-dark: #8B1E24;
-  --color-gold-light: #F2D8DC;
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
+  --color-gold-light: var(--gold-light);
 
-  --color-charcoal: #1F1113;
-  --color-ink-muted: #5C4144;
-  --color-ink-subtle: #6E4E52;
+  --color-charcoal: var(--charcoal);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
 
   --color-success: #166534;
   --color-warning: #A16207;
@@ -29,22 +80,23 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --radius-card: 1rem;
-  --shadow-soft: 0 2px 12px rgba(26, 20, 21, 0.04);
-  --shadow-dock: 0 12px 32px rgba(26, 20, 21, 0.12), 0 2px 8px rgba(26, 20, 21, 0.05);
-  --shadow-elevated: 0 16px 40px rgba(26, 20, 21, 0.09);
+  --shadow-soft: var(--shadow-soft-val);
+  --shadow-dock: var(--shadow-dock-val);
+  --shadow-elevated: var(--shadow-elevated-val);
 }
 
 html {
-  background-color: #FFFFFF;
-  color: #1A1415;
+  background-color: var(--bg);
+  color: var(--charcoal);
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #FFFFFF;
-  color: #1A1415;
+  background-color: var(--bg);
+  color: var(--charcoal);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .font-display {
@@ -72,17 +124,15 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #DECBD0;
+  background: var(--border-strong);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8B1E2D;
+  background: var(--maroon);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  body {
+    transition: none;
   }
 }

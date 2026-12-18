@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastProvider } from '@/components/ui/Toast';
+import { ThemeProvider } from './ThemeProvider';
 import { CatalogSyncWatcher } from './CatalogSyncWatcher';
 import { OfflineBanner } from './OfflineBanner';
 import { ServiceWorkerRegistrar } from './ServiceWorkerRegistrar';
@@ -24,13 +25,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <OfflineBanner />
-        <CatalogSyncWatcher />
-        <ServiceWorkerRegistrar />
-        {children}
-      </ToastProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>
+          <OfflineBanner />
+          <CatalogSyncWatcher />
+          <ServiceWorkerRegistrar />
+          {children}
+        </ToastProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

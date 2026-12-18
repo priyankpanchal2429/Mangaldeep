@@ -3,9 +3,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Heart, MessageCircle, MoreVertical, Phone, Search } from 'lucide-react';
+import { Heart, MessageCircle, Moon, MoreVertical, Phone, Search, Sun } from 'lucide-react';
 import { PwaInstallButton } from './PwaInstallButton';
 import { useSavedProducts } from '@/features/saved/useSavedProducts';
+import { useTheme } from '@/components/providers/ThemeProvider';
 import { cn } from '@/lib/cn';
 
 const DESKTOP_NAV = [
@@ -27,6 +28,7 @@ export function CustomerHeader({
 }) {
   const pathname = usePathname();
   const { count } = useSavedProducts();
+  const { isDark, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -49,7 +51,7 @@ export function CustomerHeader({
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-soft bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border-soft bg-surface/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2">
           {logoUrl && (
@@ -96,7 +98,7 @@ export function CustomerHeader({
           <Link
             href="/products"
             aria-label="Search collection"
-            className="hidden h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-white text-charcoal transition-colors duration-150 hover:bg-ivory-deep sm:inline-flex"
+            className="hidden h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-surface text-charcoal transition-colors duration-150 hover:bg-ivory-deep sm:inline-flex"
           >
             <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </Link>
@@ -104,7 +106,7 @@ export function CustomerHeader({
           <Link
             href="/saved"
             aria-label="Saved pieces"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-white text-charcoal transition-colors duration-150 hover:bg-ivory-deep"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-surface text-charcoal transition-colors duration-150 hover:bg-ivory-deep"
           >
             <Heart className="h-[18px] w-[18px]" strokeWidth={1.8} />
             {count > 0 && (
@@ -115,6 +117,19 @@ export function CustomerHeader({
           </Link>
 
           <div className="hidden md:flex md:items-center md:gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Light mode' : 'Dark mode'}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-surface text-charcoal transition-colors duration-150 hover:bg-ivory-deep cursor-pointer"
+            >
+              {isDark ? (
+                <Sun className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+              ) : (
+                <Moon className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+              )}
+            </button>
             <PwaInstallButton />
             <a
               href={whatsappUrl}
@@ -136,13 +151,29 @@ export function CustomerHeader({
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
               aria-label="More options"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-white text-charcoal transition-colors hover:bg-ivory-deep cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-surface text-charcoal transition-colors hover:bg-ivory-deep cursor-pointer"
             >
               <MoreVertical className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-12 z-50 w-48 overflow-hidden rounded-2xl border border-border-soft bg-white py-1.5 shadow-lg">
+              <div className="absolute right-0 top-12 z-50 w-52 overflow-hidden rounded-2xl border border-border-soft bg-surface py-1.5 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleTheme();
+                    setMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium text-charcoal hover:bg-ivory-deep cursor-pointer"
+                >
+                  {isDark ? (
+                    <Sun className="h-4 w-4 text-maroon" strokeWidth={1.8} aria-hidden="true" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-maroon" strokeWidth={1.8} aria-hidden="true" />
+                  )}
+                  {isDark ? 'Light Mode' : 'Dark Mode'}
+                </button>
+                <div className="my-1 border-t border-border-soft" />
                 <Link
                   href="/contact"
                   onClick={() => setMenuOpen(false)}
