@@ -14,6 +14,7 @@ export const listProductsController = asyncHandler(async (req: Request, res: Res
       items: result.items,
       showPrices: result.showPrices,
       availableColors: result.availableColors,
+      availableSizes: result.availableSizes,
     },
     200,
     result.meta

@@ -8,7 +8,8 @@ import { Button, Input, Modal, Select, Textarea, Toggle, useToast } from '@/comp
 import { MultiImageManager } from '@/components/admin/MultiImageManager';
 import { cn } from '@/lib/cn';
 
-const PRESET_SIZES = ['S', 'M', 'L', 'XL', 'XXL'] as const;
+const STANDARD_PRESET_SIZES = ['S', 'M', 'L', 'XL', 'XXL'] as const;
+const BLOUSE_PRESET_SIZES = ['32', '34', '36', '38', '40', '42'] as const;
 
 interface ProductFormState {
   name: string;
@@ -121,8 +122,17 @@ export function ProductFormModal({
     setCustomSizeInput('');
   };
 
+  const selectedCategory = categories.find((c) => c.id === form.categoryId);
+  const isBlouseCategory = Boolean(
+    selectedCategory &&
+      (selectedCategory.slug.toLowerCase().includes('blouse') ||
+        selectedCategory.name.toLowerCase().includes('blouse'))
+  );
+  const presetSizes = isBlouseCategory ? BLOUSE_PRESET_SIZES : STANDARD_PRESET_SIZES;
+
   const customSizes = form.sizes.filter(
-    (s) => !PRESET_SIZES.includes(s as (typeof PRESET_SIZES)[number]) && s.toLowerCase() !== 'free size'
+    (s) =>
+      !(presetSizes as readonly string[]).includes(s) && s.toLowerCase() !== 'free size'
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -238,7 +248,7 @@ export function ProductFormModal({
               <span className="ml-1.5 font-normal text-ink-muted">(tap to select or add custom)</span>
             </label>
             <div className="flex flex-wrap gap-2">
-              {PRESET_SIZES.map((size) => {
+              {presetSizes.map((size) => {
                 const selected = form.sizes.includes(size);
                 return (
                   <button
@@ -284,7 +294,11 @@ export function ProductFormModal({
                     addCustomSize();
                   }
                 }}
-                placeholder="Write custom size (e.g. Free Size, 38, Unstitched)"
+                placeholder={
+                  isBlouseCategory
+                    ? 'Write custom blouse size (e.g. 30, 44, Free Size)'
+                    : 'Write custom size (e.g. Free Size, 38, Unstitched)'
+                }
                 className="flex-1 h-10 rounded-xl border border-border-soft bg-surface px-3.5 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
               />
               <button

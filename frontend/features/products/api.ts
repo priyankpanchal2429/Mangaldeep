@@ -5,6 +5,7 @@ export interface ProductQueryParams {
   q?: string;
   category?: string;
   color?: string;
+  size?: string;
   availability?: AvailabilityStatus | '';
   featured?: boolean;
   newArrival?: boolean;
@@ -19,6 +20,7 @@ export interface ProductListResponse {
   items: Product[];
   showPrices: boolean;
   availableColors: string[];
+  availableSizes: string[];
   meta: PaginationMeta;
 }
 
@@ -46,10 +48,12 @@ export const productsApi = {
       items: Product[];
       showPrices: boolean;
       availableColors?: string[];
+      availableSizes?: string[];
     }>('/products', {
       q: params.q,
       category: params.category,
       color: params.color || undefined,
+      size: params.size || undefined,
       availability: params.availability || undefined,
       featured: params.featured ? 'true' : undefined,
       newArrival: params.newArrival ? 'true' : undefined,
@@ -63,6 +67,7 @@ export const productsApi = {
       items: res.data.items,
       showPrices: res.data.showPrices,
       availableColors: res.data.availableColors ?? [],
+      availableSizes: res.data.availableSizes ?? [],
       meta: res.meta ?? { page: 1, limit: 12, total: res.data.items.length, totalPages: 1 },
     };
   },

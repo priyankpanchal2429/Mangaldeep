@@ -23,6 +23,7 @@ function CatalogBrowserInner() {
   const urlQ = searchParams.get('q') || '';
   const category = searchParams.get('category') || '';
   const color = searchParams.get('color') || '';
+  const size = searchParams.get('size') || '';
   const sort = searchParams.get('sort') || 'newest';
   const availability = (searchParams.get('availability') as '' | AvailabilityStatus) || '';
   const rawPage = Number(searchParams.get('page') || '1');
@@ -39,6 +40,7 @@ function CatalogBrowserInner() {
       q?: string;
       category?: string;
       color?: string;
+      size?: string;
       availability?: '' | AvailabilityStatus;
       sort?: string;
       page?: number;
@@ -58,6 +60,7 @@ function CatalogBrowserInner() {
       apply('q', overrides.q);
       apply('category', overrides.category);
       apply('color', overrides.color);
+      apply('size', overrides.size);
       apply('availability', overrides.availability);
       apply('sort', overrides.sort, 'newest');
       if (overrides.page !== undefined) {
@@ -90,6 +93,7 @@ function CatalogBrowserInner() {
     q: urlQ || undefined,
     category: category || undefined,
     color: color || undefined,
+    size: size || undefined,
     availability: availability || undefined,
     featured: featured || undefined,
     newArrival: newArrival || undefined,
@@ -102,6 +106,7 @@ function CatalogBrowserInner() {
   const showPrices = productData?.showPrices ?? settings?.showPrices ?? true;
   const items = productData?.items ?? [];
   const availableColors = productData?.availableColors ?? [];
+  const availableSizes = productData?.availableSizes ?? [];
   const meta = productData?.meta;
 
   const sortOptions = showPrices
@@ -115,6 +120,9 @@ function CatalogBrowserInner() {
   };
 
   const activeCategoryName = categories.find((c) => c.slug === category)?.name;
+  const isBlouseView =
+    category.toLowerCase().includes('blouse') ||
+    (activeCategoryName?.toLowerCase().includes('blouse') ?? false);
   const heading = featured
     ? 'Featured'
     : newArrival
@@ -123,8 +131,9 @@ function CatalogBrowserInner() {
     ? 'Popular pieces'
     : activeCategoryName || 'Collection';
 
-  const hasFilters = Boolean(urlQ || category || color || availability || featured || newArrival || popular);
-  const activeSheetCount = (availability ? 1 : 0) + (color ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
+  const hasFilters = Boolean(urlQ || category || color || size || availability || featured || newArrival || popular);
+  const activeSheetCount =
+    (availability ? 1 : 0) + (color ? 1 : 0) + (size ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-4 pb-10 sm:py-10 space-y-4 sm:space-y-6">
@@ -184,7 +193,7 @@ function CatalogBrowserInner() {
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         <button
           type="button"
-          onClick={() => updateUrlParams({ category: '', color: '', page: 1, clearCollectionFlags: true })}
+          onClick={() => updateUrlParams({ category: '', color: '', size: '', page: 1, clearCollectionFlags: true })}
           className={cn(
             'rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
             category === ''
@@ -198,7 +207,7 @@ function CatalogBrowserInner() {
           <button
             key={cat.id}
             type="button"
-            onClick={() => updateUrlParams({ category: cat.slug, color: '', page: 1, clearCollectionFlags: true })}
+            onClick={() => updateUrlParams({ category: cat.slug, color: '', size: '', page: 1, clearCollectionFlags: true })}
             className={cn(
               'rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
               category === cat.slug
@@ -260,6 +269,46 @@ function CatalogBrowserInner() {
                   aria-hidden="true"
                 />
                 {colorName}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Dynamic Blouse Size Filter Chips (from admin-managed product sizes) */}
+      {(isBlouseView || Boolean(size)) && availableSizes.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Filter by size">
+          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-ink-muted pr-1">
+            Size
+          </span>
+          <button
+            type="button"
+            onClick={() => updateUrlParams({ size: '', page: 1 })}
+            className={cn(
+              'rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
+              size === ''
+                ? 'border-maroon bg-maroon text-white'
+                : 'border-border-soft bg-surface text-charcoal hover:bg-ivory-deep'
+            )}
+          >
+            All
+          </button>
+          {availableSizes.map((sizeVal) => {
+            const selected = size.toLowerCase() === sizeVal.toLowerCase();
+            return (
+              <button
+                key={sizeVal}
+                type="button"
+                onClick={() => updateUrlParams({ size: selected ? '' : sizeVal, page: 1 })}
+                aria-pressed={selected}
+                className={cn(
+                  'min-w-[44px] rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors duration-150 cursor-pointer',
+                  selected
+                    ? 'border-maroon bg-maroon text-white'
+                    : 'border-border-soft bg-surface text-charcoal hover:bg-ivory-deep'
+                )}
+              >
+                {sizeVal}
               </button>
             );
           })}
@@ -337,9 +386,12 @@ function CatalogBrowserInner() {
         availability={availability}
         color={color}
         availableColors={availableColors}
+        size={size}
+        availableSizes={isBlouseView || Boolean(size) ? availableSizes : []}
         onSelectSort={(nextSort) => updateUrlParams({ sort: nextSort, page: 1 })}
         onSelectAvailability={(nextAvail) => updateUrlParams({ availability: nextAvail, page: 1 })}
         onSelectColor={(nextColor) => updateUrlParams({ color: nextColor, page: 1 })}
+        onSelectSize={(nextSize) => updateUrlParams({ size: nextSize, page: 1 })}
         onReset={clearAllFilters}
         onClose={() => setFilterSheetOpen(false)}
       />

@@ -26,6 +26,7 @@ export const productQuerySchema = z.object({
   q: z.string().trim().max(120).optional(),
   category: z.string().trim().max(120).optional(),
   color: z.string().trim().max(60).optional(),
+  size: z.string().trim().max(40).optional(),
   availability: z.enum(AVAILABILITY_STATUSES).optional(),
   featured: z.enum(['true', 'false']).optional(),
   newArrival: z.enum(['true', 'false']).optional(),

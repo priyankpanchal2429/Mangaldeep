@@ -20,9 +20,12 @@ interface FilterSortSheetProps {
   availability: '' | AvailabilityStatus;
   color?: string;
   availableColors?: string[];
+  size?: string;
+  availableSizes?: string[];
   onSelectSort: (sort: string) => void;
   onSelectAvailability: (availability: '' | AvailabilityStatus) => void;
   onSelectColor?: (color: string) => void;
+  onSelectSize?: (size: string) => void;
   onReset: () => void;
   onClose: () => void;
 }
@@ -45,9 +48,12 @@ export function FilterSortSheet({
   availability,
   color = '',
   availableColors = [],
+  size = '',
+  availableSizes = [],
   onSelectSort,
   onSelectAvailability,
   onSelectColor,
+  onSelectSize,
   onReset,
   onClose,
 }: FilterSortSheetProps) {
@@ -182,6 +188,48 @@ export function FilterSortSheet({
                       aria-hidden="true"
                     />
                     {colorName}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {onSelectSize && availableSizes.length > 0 && (
+          <div>
+            <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+              Size
+            </p>
+            <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1">
+              <button
+                type="button"
+                onClick={() => onSelectSize('')}
+                aria-pressed={size === ''}
+                className={cn(
+                  'min-h-10 rounded-full border px-3.5 text-xs font-bold transition-colors cursor-pointer',
+                  size === ''
+                    ? 'border-maroon bg-maroon text-white'
+                    : 'border-border-soft bg-ivory-deep text-charcoal hover:bg-champagne'
+                )}
+              >
+                All sizes
+              </button>
+              {availableSizes.map((sizeVal) => {
+                const selected = size.toLowerCase() === sizeVal.toLowerCase();
+                return (
+                  <button
+                    key={sizeVal}
+                    type="button"
+                    onClick={() => onSelectSize(selected ? '' : sizeVal)}
+                    aria-pressed={selected}
+                    className={cn(
+                      'min-w-[46px] min-h-10 rounded-2xl border px-3.5 text-xs font-bold transition-colors cursor-pointer',
+                      selected
+                        ? 'border-maroon bg-maroon text-white'
+                        : 'border-border-soft bg-ivory-deep text-charcoal hover:bg-champagne'
+                    )}
+                  >
+                    {sizeVal}
                   </button>
                 );
               })}

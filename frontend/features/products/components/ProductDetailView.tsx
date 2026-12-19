@@ -11,6 +11,7 @@ import { ImageGalleryZoom } from '@/components/customer/ImageGalleryZoom';
 import { Button, EmptyState, Skeleton, useToast } from '@/components/ui';
 import { AVAILABILITY_META, DEFAULT_WHATSAPP } from '@/lib/constants';
 import { formatInrPrice, getProductImageLabel, optimizeImageUrl } from '@/lib/formatters';
+import { resolveColorSwatch } from '@/lib/colorSwatches';
 import { buildProductWhatsappUrl, getCanonicalProductUrl } from '@/lib/whatsapp';
 import { cn } from '@/lib/cn';
 
@@ -301,13 +302,21 @@ export function ProductDetailView({ slug }: { slug: string }) {
                       onClick={() => setSelectedColor(color)}
                       aria-pressed={active}
                       className={cn(
-                        'h-9 rounded-full border px-3.5 text-xs font-bold transition-colors cursor-pointer',
+                        'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-bold transition-colors cursor-pointer',
                         active
                           ? 'bg-maroon border-maroon text-white'
                           : 'bg-ivory-deep border-border-soft text-charcoal hover:border-maroon/40'
                       )}
                     >
-                      {color}
+                      <span>{color}</span>
+                      <span
+                        className={cn(
+                          'h-3.5 w-3.5 shrink-0 rounded-full border',
+                          active ? 'border-white/60' : 'border-black/15'
+                        )}
+                        style={{ backgroundColor: resolveColorSwatch(color) }}
+                        aria-hidden="true"
+                      />
                     </button>
                   );
                 })}

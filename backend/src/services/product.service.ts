@@ -12,6 +12,7 @@ export interface ProductListParams {
   q?: string;
   category?: string;
   color?: string;
+  size?: string;
   availability?: string;
   featured?: string;
   newArrival?: string;
@@ -81,14 +82,15 @@ export class ProductService {
           items: [],
           showPrices: settings.showPrices,
           availableColors: [],
+          availableSizes: [],
           meta: { page: params.page ?? 1, limit: params.limit ?? 12, total: 0, totalPages: 0 },
         };
       }
       filter.categoryId = category._id;
     }
 
-    // Collect dynamic color options within the current category/active scope (before applying color filter)
-    const colorScopeFilter: FilterQuery<IProduct> = { ...filter };
+    // Collect dynamic color & size options within the current category/active scope
+    const facetScopeFilter: FilterQuery<IProduct> = { ...filter };
 
     if (params.q) {
       const rx = new RegExp(escapeRegex(params.q.trim()), 'i');
@@ -98,6 +100,11 @@ export class ProductService {
     if (params.color) {
       const colorRx = new RegExp(`^${escapeRegex(params.color.trim())}$`, 'i');
       filter.colors = colorRx;
+    }
+
+    if (params.size) {
+      const sizeRx = new RegExp(`^${escapeRegex(params.size.trim())}$`, 'i');
+      filter.sizes = sizeRx;
     }
 
     if (params.availability) filter.availability = params.availability;
@@ -116,7 +123,7 @@ export class ProductService {
     }
     const sort = SORT_MAP[sortKey] ?? SORT_MAP.newest;
 
-    const [docs, total, rawColors] = await Promise.all([
+    const [docs, total, rawColors, rawSizes] = await Promise.all([
       Product.find(filter)
         .populate('categoryId', 'name slug active')
         .sort(sort)
@@ -124,7 +131,8 @@ export class ProductService {
         .limit(limit)
         .lean(),
       Product.countDocuments(filter),
-      Product.distinct('colors', colorScopeFilter),
+      Product.distinct('colors', facetScopeFilter),
+      Product.distinct('sizes', facetScopeFilter),
     ]);
 
     const colorMap = new Map<string, string>();
@@ -138,10 +146,24 @@ export class ProductService {
     }
     const availableColors = Array.from(colorMap.values()).sort((a, b) => a.localeCompare(b));
 
+    const sizeMap = new Map<string, string>();
+    for (const s of rawSizes) {
+      if (typeof s === 'string') {
+        const trimmed = s.trim();
+        if (trimmed && !sizeMap.has(trimmed.toLowerCase())) {
+          sizeMap.set(trimmed.toLowerCase(), trimmed);
+        }
+      }
+    }
+    const availableSizes = Array.from(sizeMap.values()).sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+    );
+
     return {
       items: docs.map((d) => serializeProduct(d as unknown as Record<string, unknown>, redactPrice)),
       showPrices: settings.showPrices,
       availableColors,
+      availableSizes,
       meta: {
         page,
         limit,
