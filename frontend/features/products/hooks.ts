@@ -4,10 +4,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { productsApi, ProductPayload, ProductQueryParams } from './api';
 import { QUERY_KEYS } from '@/lib/constants';
 
-export function useProducts(params: ProductQueryParams = {}) {
+export function useProducts(params: ProductQueryParams = {}, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: QUERY_KEYS.products(params as Record<string, unknown>),
     queryFn: () => productsApi.list(params),
+    enabled: options?.enabled ?? true,
   });
 }
 

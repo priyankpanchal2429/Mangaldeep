@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Category, HomepageSection } from '@/types';
 import { Skeleton } from '@/components/ui';
+import { optimizeImageUrl } from '@/lib/formatters';
 
 /**
  * Circular Category strip:
@@ -52,9 +53,10 @@ export function CategoriesSection({
               <div className="relative h-[64px] w-[64px] sm:h-20 sm:w-20 rounded-full overflow-hidden bg-champagne/50 border border-border-soft shadow-2xs transition-colors duration-150 group-hover:border-maroon/40">
                 {cat.image?.url ? (
                   <img
-                    src={cat.image.url}
+                    src={optimizeImageUrl(cat.image.url, 200)}
                     alt={cat.name}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-top"
                   />
                 ) : (

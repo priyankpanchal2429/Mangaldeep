@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Heart, Image as ImageIcon } from 'lucide-react';
 import { Product } from '@/types';
-import { formatInrPrice } from '@/lib/formatters';
+import { formatInrPrice, optimizeImageUrl } from '@/lib/formatters';
 import { resolveColorSwatch } from '@/lib/colorSwatches';
 import { useSavedProducts } from '@/features/saved/useSavedProducts';
 import { cn } from '@/lib/cn';
@@ -72,9 +72,10 @@ export function ProductCard({ product, showPrices }: ProductCardProps) {
         <div className="relative aspect-[3/3.7] w-full overflow-hidden bg-champagne/40">
           {cover ? (
             <img
-              src={cover}
+              src={optimizeImageUrl(cover, 520)}
               alt={product.name}
               loading="lazy"
+              decoding="async"
               className="block h-full w-full object-cover object-top"
             />
           ) : (

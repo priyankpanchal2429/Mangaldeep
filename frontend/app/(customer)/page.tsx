@@ -19,18 +19,23 @@ import { DEFAULT_BRAND_NAME, DEFAULT_WHATSAPP } from '@/lib/constants';
 import { HomepageSection } from '@/types';
 import { cn } from '@/lib/cn';
 
-type HomeQuickTab = 'featured' | 'new_arrivals';
+type HomeQuickTab = 'all' | 'featured' | 'new_arrivals';
 
 export default function CustomerHomePage() {
   const router = useRouter();
   const [searchText, setSearchText] = useState('');
   const [quickTab, setQuickTab] = useState<HomeQuickTab>('featured');
+  const [allLimit, setAllLimit] = useState(12);
 
   const { data: settings } = useSettings();
   const { data: categories = [], isLoading: loadingCats } = useCategories(false);
   const { data: heroBanners = [], isLoading: loadingHero } = useBanners('hero', false);
   const { data: promoBanners = [] } = useBanners('promo', false);
 
+  const { data: allData, isLoading: loadingAll } = useProducts(
+    { sort: 'newest', limit: allLimit },
+    { enabled: quickTab === 'all' }
+  );
   const { data: featuredData, isLoading: loadingFeatured } = useProducts({ featured: true, limit: 8 });
   const { data: newData, isLoading: loadingNew } = useProducts({ newArrival: true, limit: 8 });
   const { data: popularData, isLoading: loadingPopular } = useProducts({ popular: true, limit: 8 });
@@ -73,17 +78,58 @@ export default function CustomerHomePage() {
             loading={loadingCats}
           />
         );
-      case 'featured':
+      case 'featured': {
+        const activeProducts =
+          quickTab === 'all'
+            ? (allData?.items ?? [])
+            : quickTab === 'featured'
+            ? (featuredData?.items ?? [])
+            : (newData?.items ?? []);
+        const activeLoading =
+          quickTab === 'all'
+            ? loadingAll
+            : quickTab === 'featured'
+            ? loadingFeatured
+            : loadingNew;
+        const activeTitle =
+          quickTab === 'all'
+            ? 'All Products'
+            : quickTab === 'featured'
+            ? section.title
+            : 'New Arrivals';
+        const activeViewAll =
+          quickTab === 'all'
+            ? '/products'
+            : quickTab === 'featured'
+            ? '/products?featured=true'
+            : '/products?newArrival=true';
+        const hasMoreAll =
+          quickTab === 'all' &&
+          (allData?.meta.total ?? 0) > (allData?.items.length ?? 0);
+
         return (
-          <ProductRailSection
-            key={section.key}
-            section={section}
-            products={quickTab === 'featured' ? (featuredData?.items ?? []) : (newData?.items ?? [])}
-            loading={quickTab === 'featured' ? loadingFeatured : loadingNew}
-            showPrices={showPrices}
-            viewAllHref={quickTab === 'featured' ? '/products?featured=true' : '/products?newArrival=true'}
-          />
+          <div key={section.key} className="space-y-3">
+            <ProductRailSection
+              section={{ ...section, title: activeTitle }}
+              products={activeProducts}
+              loading={activeLoading}
+              showPrices={showPrices}
+              viewAllHref={activeViewAll}
+            />
+            {hasMoreAll && (
+              <div className="flex justify-center px-4">
+                <button
+                  type="button"
+                  onClick={() => setAllLimit((prev) => prev + 12)}
+                  className="h-10 rounded-full border border-border-strong bg-surface px-6 text-xs font-bold text-charcoal hover:border-maroon hover:text-maroon transition-colors cursor-pointer"
+                >
+                  Load more products
+                </button>
+              </div>
+            )}
+          </div>
         );
+      }
       case 'promo_banners':
         return <PromoBannersSection key={section.key} banners={promoBanners} />;
       case 'new_arrivals':
@@ -137,13 +183,25 @@ export default function CustomerHomePage() {
           </Link>
         </form>
 
-        {/* Dual Pill Toggle */}
-        <div className="grid grid-cols-2 gap-2.5 max-w-md md:mx-auto">
+        {/* Quick View Pill Toggle (All / Featured / New Arrivals) */}
+        <div className="grid grid-cols-3 gap-2 max-w-md md:mx-auto">
+          <button
+            type="button"
+            onClick={() => setQuickTab('all')}
+            className={cn(
+              'h-11 rounded-full text-xs sm:text-sm font-bold transition-colors duration-150 cursor-pointer border',
+              quickTab === 'all'
+                ? 'bg-maroon border-maroon text-white shadow-xs'
+                : 'bg-ivory-deep border-border-soft text-charcoal hover:bg-champagne'
+            )}
+          >
+            All
+          </button>
           <button
             type="button"
             onClick={() => setQuickTab('featured')}
             className={cn(
-              'h-11 rounded-full text-sm font-bold transition-colors duration-150 cursor-pointer border',
+              'h-11 rounded-full text-xs sm:text-sm font-bold transition-colors duration-150 cursor-pointer border',
               quickTab === 'featured'
                 ? 'bg-maroon border-maroon text-white shadow-xs'
                 : 'bg-ivory-deep border-border-soft text-charcoal hover:bg-champagne'
@@ -155,7 +213,7 @@ export default function CustomerHomePage() {
             type="button"
             onClick={() => setQuickTab('new_arrivals')}
             className={cn(
-              'h-11 rounded-full text-sm font-bold transition-colors duration-150 cursor-pointer border',
+              'h-11 rounded-full text-xs sm:text-sm font-bold transition-colors duration-150 cursor-pointer border',
               quickTab === 'new_arrivals'
                 ? 'bg-maroon border-maroon text-white shadow-xs'
                 : 'bg-ivory-deep border-border-soft text-charcoal hover:bg-champagne'

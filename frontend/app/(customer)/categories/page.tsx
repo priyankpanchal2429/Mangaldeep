@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, FolderTree } from 'lucide-react';
 import { useCategories } from '@/features/categories/hooks';
 import { EmptyState, Skeleton } from '@/components/ui';
+import { optimizeImageUrl } from '@/lib/formatters';
 
 export default function CategoriesPage() {
   const { data: categories = [], isLoading } = useCategories(false);
@@ -42,9 +43,10 @@ export default function CategoriesPage() {
             >
               {cat.image?.url ? (
                 <img
-                  src={cat.image.url}
+                  src={optimizeImageUrl(cat.image.url, 720)}
                   alt={cat.name}
                   loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (

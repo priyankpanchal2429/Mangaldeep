@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useCategories } from '@/features/categories/hooks';
@@ -18,44 +18,76 @@ function CatalogBrowserInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const initialQ = searchParams.get('q') || '';
-  const initialCategory = searchParams.get('category') || '';
-  const initialColor = searchParams.get('color') || '';
-  const initialSort = searchParams.get('sort') || 'newest';
+  // URL searchParams are the single source of truth so Back navigation and
+  // reloads always match the exact category, color, search, sort, and page.
+  const urlQ = searchParams.get('q') || '';
+  const category = searchParams.get('category') || '';
+  const color = searchParams.get('color') || '';
+  const sort = searchParams.get('sort') || 'newest';
+  const availability = (searchParams.get('availability') as '' | AvailabilityStatus) || '';
+  const rawPage = Number(searchParams.get('page') || '1');
+  const page = Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
   const featured = searchParams.get('featured') === 'true';
   const newArrival = searchParams.get('newArrival') === 'true';
   const popular = searchParams.get('popular') === 'true';
 
-  const [searchInput, setSearchInput] = useState(initialQ);
-  const [debouncedQ, setDebouncedQ] = useState(initialQ);
-  const [category, setCategory] = useState(initialCategory);
-  const [color, setColor] = useState(initialColor);
-  const [sort, setSort] = useState(initialSort);
-  const [availability, setAvailability] = useState<'' | AvailabilityStatus>('');
+  const [searchInput, setSearchInput] = useState(urlQ);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [page, setPage] = useState(1);
+
+  const updateUrlParams = useCallback(
+    (overrides: {
+      q?: string;
+      category?: string;
+      color?: string;
+      availability?: '' | AvailabilityStatus;
+      sort?: string;
+      page?: number;
+      clearCollectionFlags?: boolean;
+    }) => {
+      const next = new URLSearchParams(searchParams.toString());
+      if (overrides.clearCollectionFlags) {
+        next.delete('featured');
+        next.delete('newArrival');
+        next.delete('popular');
+      }
+      const apply = (key: string, val: string | undefined, defaultVal = '') => {
+        if (val === undefined) return;
+        if (!val || val === defaultVal) next.delete(key);
+        else next.set(key, val);
+      };
+      apply('q', overrides.q);
+      apply('category', overrides.category);
+      apply('color', overrides.color);
+      apply('availability', overrides.availability);
+      apply('sort', overrides.sort, 'newest');
+      if (overrides.page !== undefined) {
+        if (overrides.page <= 1) next.delete('page');
+        else next.set('page', String(overrides.page));
+      }
+      const qs = next.toString();
+      router.replace(qs ? `/products?${qs}` : '/products', { scroll: false });
+    },
+    [router, searchParams]
+  );
+
+  // Sync input field when navigating via browser Back/Forward or external links
+  useEffect(() => {
+    setSearchInput(urlQ);
+  }, [urlQ]);
 
   useEffect(() => {
-    setSearchInput(searchParams.get('q') || '');
-    setDebouncedQ(searchParams.get('q') || '');
-    setCategory(searchParams.get('category') || '');
-    setColor(searchParams.get('color') || '');
-    setSort(searchParams.get('sort') || 'newest');
-    setPage(1);
-  }, [searchParams]);
-
-  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === urlQ) return;
     const t = window.setTimeout(() => {
-      setDebouncedQ(searchInput.trim());
-      setPage(1);
+      updateUrlParams({ q: trimmed, page: 1 });
     }, 300);
     return () => window.clearTimeout(t);
-  }, [searchInput]);
+  }, [searchInput, urlQ, updateUrlParams]);
 
   const { data: settings } = useSettings();
   const { data: categories = [] } = useCategories(false);
   const { data: productData, isLoading, isError, refetch } = useProducts({
-    q: debouncedQ || undefined,
+    q: urlQ || undefined,
     category: category || undefined,
     color: color || undefined,
     availability: availability || undefined,
@@ -78,14 +110,8 @@ function CatalogBrowserInner() {
 
   const clearAllFilters = () => {
     setSearchInput('');
-    setDebouncedQ('');
-    setCategory('');
-    setColor('');
-    setAvailability('');
-    setSort('newest');
-    setPage(1);
     setFilterSheetOpen(false);
-    router.push('/products');
+    router.replace('/products', { scroll: false });
   };
 
   const activeCategoryName = categories.find((c) => c.slug === category)?.name;
@@ -97,7 +123,7 @@ function CatalogBrowserInner() {
     ? 'Popular pieces'
     : activeCategoryName || 'Collection';
 
-  const hasFilters = Boolean(debouncedQ || category || color || availability || featured || newArrival || popular);
+  const hasFilters = Boolean(urlQ || category || color || availability || featured || newArrival || popular);
   const activeSheetCount = (availability ? 1 : 0) + (color ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
 
   return (
@@ -158,11 +184,7 @@ function CatalogBrowserInner() {
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         <button
           type="button"
-          onClick={() => {
-            setCategory('');
-            setColor('');
-            setPage(1);
-          }}
+          onClick={() => updateUrlParams({ category: '', color: '', page: 1, clearCollectionFlags: true })}
           className={cn(
             'rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
             category === ''
@@ -176,11 +198,7 @@ function CatalogBrowserInner() {
           <button
             key={cat.id}
             type="button"
-            onClick={() => {
-              setCategory(cat.slug);
-              setColor('');
-              setPage(1);
-            }}
+            onClick={() => updateUrlParams({ category: cat.slug, color: '', page: 1, clearCollectionFlags: true })}
             className={cn(
               'rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
               category === cat.slug
@@ -211,10 +229,7 @@ function CatalogBrowserInner() {
           </span>
           <button
             type="button"
-            onClick={() => {
-              setColor('');
-              setPage(1);
-            }}
+            onClick={() => updateUrlParams({ color: '', page: 1 })}
             className={cn(
               'rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
               color === ''
@@ -230,10 +245,7 @@ function CatalogBrowserInner() {
               <button
                 key={colorName}
                 type="button"
-                onClick={() => {
-                  setColor(selected ? '' : colorName);
-                  setPage(1);
-                }}
+                onClick={() => updateUrlParams({ color: selected ? '' : colorName, page: 1 })}
                 aria-pressed={selected}
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
@@ -294,7 +306,7 @@ function CatalogBrowserInner() {
             size="sm"
             disabled={page <= 1}
             onClick={() => {
-              setPage((p) => p - 1);
+              updateUrlParams({ page: page - 1 });
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
@@ -308,7 +320,7 @@ function CatalogBrowserInner() {
             size="sm"
             disabled={page >= meta.totalPages}
             onClick={() => {
-              setPage((p) => p + 1);
+              updateUrlParams({ page: page + 1 });
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
@@ -325,18 +337,9 @@ function CatalogBrowserInner() {
         availability={availability}
         color={color}
         availableColors={availableColors}
-        onSelectSort={(nextSort) => {
-          setSort(nextSort);
-          setPage(1);
-        }}
-        onSelectAvailability={(nextAvail) => {
-          setAvailability(nextAvail);
-          setPage(1);
-        }}
-        onSelectColor={(nextColor) => {
-          setColor(nextColor);
-          setPage(1);
-        }}
+        onSelectSort={(nextSort) => updateUrlParams({ sort: nextSort, page: 1 })}
+        onSelectAvailability={(nextAvail) => updateUrlParams({ availability: nextAvail, page: 1 })}
+        onSelectColor={(nextColor) => updateUrlParams({ color: nextColor, page: 1 })}
         onReset={clearAllFilters}
         onClose={() => setFilterSheetOpen(false)}
       />

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Banner, HomepageSection } from '@/types';
 import { Skeleton } from '@/components/ui';
+import { optimizeImageUrl } from '@/lib/formatters';
 
 interface HeroBannerSectionProps {
   section: HomepageSection;
@@ -124,7 +125,7 @@ export function HeroBannerSection({
             aria-label="Featured collections and offers"
             className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 no-scrollbar"
           >
-            {cards.map((card) => (
+            {cards.map((card, cardIdx) => (
               <div
                 key={card.id}
                 className="relative flex h-[155px] w-[78%] shrink-0 snap-start items-stretch overflow-hidden rounded-2xl border border-border-soft bg-champagne shadow-soft sm:h-[175px] sm:w-[47%] lg:w-[32%]"
@@ -161,8 +162,11 @@ export function HeroBannerSection({
                 {card.imageUrl && (
                   <div className="relative w-[38%] overflow-hidden">
                     <img
-                      src={card.imageUrl}
+                      src={optimizeImageUrl(card.imageUrl, 600)}
                       alt={card.title}
+                      loading={cardIdx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      fetchPriority={cardIdx === 0 ? 'high' : 'auto'}
                       className="h-full w-full object-cover object-top"
                     />
                     <div className="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-champagne to-transparent" />

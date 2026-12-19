@@ -59,3 +59,15 @@ export function getProductImageLabel(
   }
   return cleaned;
 }
+
+/**
+ * Injects Cloudinary auto-format, auto-quality, and max-width transforms
+ * to avoid downloading multi-megabyte originals for cards and thumbnails.
+ * Leaves non-Cloudinary or already-transformed URLs untouched.
+ */
+export function optimizeImageUrl(url: string | undefined, width: number): string {
+  if (!url) return '';
+  if (!url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+  if (/\/upload\/[^/]*(f_auto|q_auto|w_\d+)/.test(url)) return url;
+  return url.replace('/upload/', `/upload/f_auto,q_auto:good,w_${width},c_limit/`);
+}

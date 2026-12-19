@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ZoomIn, X, Image as ImageIcon } from 'lucide-react';
 import { ProductImage } from '@/types';
-import { getProductImageLabel } from '@/lib/formatters';
+import { getProductImageLabel, optimizeImageUrl } from '@/lib/formatters';
 import { cn } from '@/lib/cn';
 
 interface ImageGalleryZoomProps {
@@ -231,8 +231,11 @@ export function ImageGalleryZoom({
               className="h-full w-full shrink-0 snap-start overflow-hidden"
             >
               <img
-                src={img.url}
+                src={optimizeImageUrl(img.url, 1000)}
                 alt={img.alt || `${productName} ${idx + 1}`}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                fetchPriority={idx === 0 ? 'high' : 'auto'}
                 onClick={() => setZoomOpen(true)}
                 className="block h-full w-full object-cover object-top cursor-zoom-in"
               />

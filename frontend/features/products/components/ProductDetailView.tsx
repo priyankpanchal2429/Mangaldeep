@@ -10,7 +10,7 @@ import { useSavedProducts } from '@/features/saved/useSavedProducts';
 import { ImageGalleryZoom } from '@/components/customer/ImageGalleryZoom';
 import { Button, EmptyState, Skeleton, useToast } from '@/components/ui';
 import { AVAILABILITY_META, DEFAULT_WHATSAPP } from '@/lib/constants';
-import { formatInrPrice, getProductImageLabel } from '@/lib/formatters';
+import { formatInrPrice, getProductImageLabel, optimizeImageUrl } from '@/lib/formatters';
 import { buildProductWhatsappUrl, getCanonicalProductUrl } from '@/lib/whatsapp';
 import { cn } from '@/lib/cn';
 
@@ -210,8 +210,10 @@ export function ProductDetailView({ slug }: { slug: string }) {
                     )}
                   >
                     <img
-                      src={img.url}
+                      src={optimizeImageUrl(img.url, 120)}
                       alt={label}
+                      loading="lazy"
+                      decoding="async"
                       className="h-11 w-10 rounded-xl object-cover object-top"
                     />
                     <span>{label}</span>
