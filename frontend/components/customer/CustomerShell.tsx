@@ -46,11 +46,10 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
           whatsappUrl={whatsappUrl}
         />
       </div>
-      <main
-        key={pathname}
-        className={isProductDetail ? 'md-page-enter flex-1' : 'md-page-enter flex-1 pb-24 md:pb-0'}
-      >
-        {children}
+      <main className={isProductDetail ? 'flex-1' : 'flex-1 pb-24 md:pb-0'}>
+        <div key={pathname} className="md-page-enter">
+          {children}
+        </div>
       </main>
       <div className={isProductDetail ? 'hidden md:block' : 'block'}>
         <CustomerFooter

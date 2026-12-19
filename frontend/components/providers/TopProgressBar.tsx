@@ -6,30 +6,39 @@ import { useIsFetching } from '@tanstack/react-query';
 import { cn } from '@/lib/cn';
 
 /**
- * Thin crimson shimmer bar across the very top edge on every route switch
- * and whenever active queries are loading or refreshing (customer & admin).
+ * Thin crimson shimmer bar across the very top edge during route switches
+ * or fetches that take longer than 180ms (prevents rapid flicker on fast responses).
  */
 export function TopProgressBar() {
   const pathname = usePathname();
   const isFetching = useIsFetching() > 0;
-  const [navigating, setNavigating] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setNavigating(true);
+    setVisible(true);
     const timer = window.setTimeout(() => {
-      setNavigating(false);
-    }, 420);
+      setVisible(false);
+    }, 300);
     return () => window.clearTimeout(timer);
   }, [pathname]);
 
-  const active = isFetching || navigating;
+  useEffect(() => {
+    if (!isFetching) {
+      setVisible(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setVisible(true);
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [isFetching]);
 
   return (
     <div
       aria-hidden="true"
       className={cn(
         'pointer-events-none fixed inset-x-0 top-0 z-[95] h-[2.5px] overflow-hidden transition-opacity duration-200',
-        active ? 'opacity-100' : 'opacity-0'
+        visible ? 'opacity-100' : 'opacity-0'
       )}
     >
       <div className="md-progress-bar h-full w-full bg-gradient-to-r from-transparent via-maroon to-transparent" />

@@ -266,11 +266,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main
-          key={pathname}
-          className="md-page-enter mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-2 sm:px-6 lg:p-8 lg:pb-8"
-        >
-          {children}
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-2 sm:px-6 lg:p-8 lg:pb-8">
+          <div key={pathname} className="md-page-enter">
+            {children}
+          </div>
           <p className="mt-6 text-center text-[11px] font-medium text-ink-muted tabular-nums">
             {brandName} · © {new Date().getFullYear()} · v
             {process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'}

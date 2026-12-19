@@ -20,8 +20,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
             gcTime: 5 * 60_000,
             retry: 1,
             refetchOnMount: 'always',
-            refetchOnWindowFocus: 'always',
-            refetchOnReconnect: 'always',
+            refetchOnWindowFocus: false,
+            refetchOnReconnect: true,
           },
         },
       })
