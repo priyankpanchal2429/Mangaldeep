@@ -38,3 +38,24 @@ export function formatDisplayPhone(raw: string): string {
   }
   return raw;
 }
+
+const DEFAULT_VIEW_LABELS = ['Full Look', 'Back & Drape', 'Close-Up', 'Side View'] as const;
+
+/**
+ * Returns a clean angle/view label for a product image pill & counter.
+ * Falls back to smart labels when alt is blank, generic, or duplicates the product name.
+ */
+export function getProductImageLabel(
+  alt: string | undefined,
+  index: number,
+  productName?: string
+): string {
+  const fallback = DEFAULT_VIEW_LABELS[index] ?? `View ${index + 1}`;
+  const cleaned = (alt || '').trim();
+  if (!cleaned) return fallback;
+  if (cleaned.toLowerCase() === 'product image') return fallback;
+  if (productName && cleaned.toLowerCase() === productName.trim().toLowerCase()) {
+    return fallback;
+  }
+  return cleaned;
+}

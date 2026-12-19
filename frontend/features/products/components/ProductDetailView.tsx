@@ -10,7 +10,7 @@ import { useSavedProducts } from '@/features/saved/useSavedProducts';
 import { ImageGalleryZoom } from '@/components/customer/ImageGalleryZoom';
 import { Button, EmptyState, Skeleton, useToast } from '@/components/ui';
 import { AVAILABILITY_META, DEFAULT_WHATSAPP } from '@/lib/constants';
-import { formatInrPrice } from '@/lib/formatters';
+import { formatInrPrice, getProductImageLabel } from '@/lib/formatters';
 import { buildProductWhatsappUrl, getCanonicalProductUrl } from '@/lib/whatsapp';
 import { cn } from '@/lib/cn';
 
@@ -187,7 +187,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
             <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
               {product.images.map((img, idx) => {
                 const active = activeImage === idx;
-                const label = img.alt || (idx === 0 ? 'Full Look' : `View ${idx + 1}`);
+                const label = getProductImageLabel(img.alt, idx, product.name);
                 return (
                   <button
                     key={`${img.publicId}-pill-${idx}`}

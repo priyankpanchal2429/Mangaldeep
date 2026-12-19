@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ZoomIn, X, Image as ImageIcon } from 'lucide-react';
 import { ProductImage } from '@/types';
+import { getProductImageLabel } from '@/lib/formatters';
 import { cn } from '@/lib/cn';
 
 interface ImageGalleryZoomProps {
@@ -221,8 +222,7 @@ export function ImageGalleryZoom({
 
         {/* Bottom-left counter pill */}
         <span className="absolute left-3.5 bottom-9 md:bottom-4 z-10 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs tabular-nums">
-          {activeIndex + 1}/{images.length}
-          {current.alt ? ` · ${current.alt}` : idxLabel(activeIndex)}
+          {activeIndex + 1}/{images.length} · {getProductImageLabel(current.alt, activeIndex, productName)}
         </span>
 
         {/* Desktop zoom trigger */}
@@ -308,7 +308,7 @@ export function ImageGalleryZoom({
                   alt={img.alt || `${productName} ${idx + 1}`}
                   className="h-9 w-9 rounded-lg object-cover object-top"
                 />
-                <span>{img.alt || `Photo ${idx + 1}`}</span>
+                <span>{getProductImageLabel(img.alt, idx, productName)}</span>
               </button>
             );
           })}
@@ -389,8 +389,4 @@ export function ImageGalleryZoom({
       )}
     </div>
   );
-}
-
-function idxLabel(index: number): string {
-  return index === 0 ? ' · Full Look' : ` · View ${index + 1}`;
 }

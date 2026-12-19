@@ -4,6 +4,7 @@ import React, { useRef, useState } from 'react';
 import { Upload, X, ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import { uploadsApi } from '@/features/uploads/api';
 import { ProductImage } from '@/types';
+import { getProductImageLabel } from '@/lib/formatters';
 import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/cn';
 
@@ -41,11 +42,12 @@ export function MultiImageManager({ images, onChange, productName }: MultiImageM
       }
       try {
         const res = await uploadsApi.uploadImage(file, 'products');
+        const nextIdx = images.length + uploaded.length;
         uploaded.push({
           url: res.url,
           publicId: res.publicId,
-          alt: productName || 'Product image',
-          order: images.length + uploaded.length,
+          alt: getProductImageLabel('', nextIdx),
+          order: nextIdx,
         });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : `Failed to upload ${file.name}`);
@@ -67,6 +69,12 @@ export function MultiImageManager({ images, onChange, productName }: MultiImageM
     const [moved] = copy.splice(index, 1);
     copy.splice(target, 0, moved);
     onChange(normalizeOrders(copy));
+  };
+
+  const updateLabel = (index: number, label: string) => {
+    const copy = [...images];
+    copy[index] = { ...copy[index], alt: label };
+    onChange(copy);
   };
 
   const remove = (index: number) => {
@@ -164,6 +172,16 @@ export function MultiImageManager({ images, onChange, productName }: MultiImageM
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
+              </div>
+              <div className="border-t border-border-soft bg-surface p-1.5">
+                <input
+                  type="text"
+                  value={img.alt || ''}
+                  onChange={(e) => updateLabel(idx, e.target.value)}
+                  placeholder={getProductImageLabel('', idx)}
+                  aria-label={`Label for image ${idx + 1}`}
+                  className="w-full rounded-lg border border-border-soft bg-ivory-deep px-2 py-1 text-[11px] font-medium text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none"
+                />
               </div>
             </div>
           ))}
