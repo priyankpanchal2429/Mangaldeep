@@ -79,9 +79,16 @@ export function ProductDetailView({ slug }: { slug: string }) {
     selectedColor,
   });
 
+  const handleBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push('/products');
+  };
+
   const handleSave = () => {
-    const nowSaved = toggleSaved(product);
-    toast.info(nowSaved ? 'Saved to your shortlist' : 'Removed from saved');
+    toggleSaved(product);
   };
 
   const handleShare = async () => {
@@ -119,13 +126,14 @@ export function ProductDetailView({ slug }: { slug: string }) {
     <div className="pb-28 md:pb-12">
       {/* Desktop Breadcrumb Bar */}
       <div className="hidden md:flex mx-auto max-w-6xl items-center justify-between px-6 pt-6 pb-4">
-        <Link
-          href={product.category ? `/products?category=${product.category.slug}` : '/products'}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-maroon transition-colors"
+        <button
+          type="button"
+          onClick={handleBack}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-maroon transition-colors cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
-          Back to {product.category?.name ?? 'collection'}
-        </Link>
+          Back
+        </button>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -162,8 +170,8 @@ export function ProductDetailView({ slug }: { slug: string }) {
             <div className="md:hidden absolute top-3 left-3 right-3 z-20 flex items-center justify-between">
               <button
                 type="button"
-                onClick={() => router.back()}
-                aria-label="Back to catalog"
+                onClick={handleBack}
+                aria-label="Go back"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[#1F1113] shadow-sm cursor-pointer"
               >
                 <ArrowLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
@@ -336,7 +344,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
           )}
 
           {/* Soft Red Inquiry Only Notice Box */}
-          <div className="rounded-2xl border border-border-soft bg-champagne/65 px-4 py-3.5 text-[12.5px] font-bold leading-relaxed text-maroon">
+          <div className="rounded-xl border border-border-soft bg-champagne/65 px-3.5 py-2.5 text-[11px] font-semibold leading-snug text-maroon">
             Inquiry Only: Online checkout is disabled. Tap For More Details on WhatsApp to check
             stock, sizes &amp; final price.
           </div>

@@ -37,7 +37,7 @@ export default function ContactPage() {
             variant="inverse"
             size="lg"
           />
-          <p className="mt-3.5 max-w-md text-[13px] leading-relaxed text-white/85 sm:text-sm">
+          <p className="mt-3 max-w-md text-[11.5px] leading-snug text-white/85 sm:text-xs">
             {settings?.description ||
               'Reach out directly for pricing inquiries, custom sizing, bridal consultations, and showroom availability.'}
           </p>

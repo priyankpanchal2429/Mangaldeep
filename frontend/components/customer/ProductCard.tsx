@@ -7,7 +7,6 @@ import { Product } from '@/types';
 import { formatInrPrice } from '@/lib/formatters';
 import { resolveColorSwatch } from '@/lib/colorSwatches';
 import { useSavedProducts } from '@/features/saved/useSavedProducts';
-import { useToast } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 interface ProductCardProps {
@@ -23,13 +22,11 @@ interface ProductCardProps {
 export function ProductCard({ product, showPrices }: ProductCardProps) {
   const cover = product.images[0]?.url;
   const { isSaved, toggleSaved } = useSavedProducts();
-  const toast = useToast();
   const saved = isSaved(product.id);
   const primaryColor = product.colors[0] || null;
 
   const handleToggleSave = () => {
-    const nowSaved = toggleSaved(product);
-    toast.info(nowSaved ? 'Saved to your shortlist' : 'Removed from saved');
+    toggleSaved(product);
   };
 
   const tagLabel =

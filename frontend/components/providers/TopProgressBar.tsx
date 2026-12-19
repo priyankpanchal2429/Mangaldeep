@@ -18,7 +18,7 @@ export function TopProgressBar() {
     setVisible(true);
     const timer = window.setTimeout(() => {
       setVisible(false);
-    }, 300);
+    }, 220);
     return () => window.clearTimeout(timer);
   }, [pathname]);
 

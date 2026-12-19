@@ -8,7 +8,16 @@ export const listProductsController = asyncHandler(async (req: Request, res: Res
     ...(req.query as Record<string, string | number | undefined>),
     isAdmin: Boolean(req.admin),
   });
-  sendSuccess(res, { items: result.items, showPrices: result.showPrices }, 200, result.meta);
+  sendSuccess(
+    res,
+    {
+      items: result.items,
+      showPrices: result.showPrices,
+      availableColors: result.availableColors,
+    },
+    200,
+    result.meta
+  );
 });
 
 export const getProductController = asyncHandler(async (req: Request, res: Response) => {

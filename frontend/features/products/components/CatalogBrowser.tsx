@@ -10,6 +10,7 @@ import { ProductCard } from '@/components/customer/ProductCard';
 import { FilterSortSheet } from '@/components/customer/FilterSortSheet';
 import { Button, EmptyState, ProductCardSkeleton } from '@/components/ui';
 import { PRODUCT_SORT_OPTIONS } from '@/lib/constants';
+import { resolveColorSwatch } from '@/lib/colorSwatches';
 import { AvailabilityStatus } from '@/types';
 import { cn } from '@/lib/cn';
 
@@ -19,6 +20,7 @@ function CatalogBrowserInner() {
 
   const initialQ = searchParams.get('q') || '';
   const initialCategory = searchParams.get('category') || '';
+  const initialColor = searchParams.get('color') || '';
   const initialSort = searchParams.get('sort') || 'newest';
   const featured = searchParams.get('featured') === 'true';
   const newArrival = searchParams.get('newArrival') === 'true';
@@ -27,6 +29,7 @@ function CatalogBrowserInner() {
   const [searchInput, setSearchInput] = useState(initialQ);
   const [debouncedQ, setDebouncedQ] = useState(initialQ);
   const [category, setCategory] = useState(initialCategory);
+  const [color, setColor] = useState(initialColor);
   const [sort, setSort] = useState(initialSort);
   const [availability, setAvailability] = useState<'' | AvailabilityStatus>('');
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
@@ -36,6 +39,7 @@ function CatalogBrowserInner() {
     setSearchInput(searchParams.get('q') || '');
     setDebouncedQ(searchParams.get('q') || '');
     setCategory(searchParams.get('category') || '');
+    setColor(searchParams.get('color') || '');
     setSort(searchParams.get('sort') || 'newest');
     setPage(1);
   }, [searchParams]);
@@ -53,6 +57,7 @@ function CatalogBrowserInner() {
   const { data: productData, isLoading, isError, refetch } = useProducts({
     q: debouncedQ || undefined,
     category: category || undefined,
+    color: color || undefined,
     availability: availability || undefined,
     featured: featured || undefined,
     newArrival: newArrival || undefined,
@@ -64,6 +69,7 @@ function CatalogBrowserInner() {
 
   const showPrices = productData?.showPrices ?? settings?.showPrices ?? true;
   const items = productData?.items ?? [];
+  const availableColors = productData?.availableColors ?? [];
   const meta = productData?.meta;
 
   const sortOptions = showPrices
@@ -74,6 +80,7 @@ function CatalogBrowserInner() {
     setSearchInput('');
     setDebouncedQ('');
     setCategory('');
+    setColor('');
     setAvailability('');
     setSort('newest');
     setPage(1);
@@ -90,8 +97,8 @@ function CatalogBrowserInner() {
     ? 'Popular pieces'
     : activeCategoryName || 'Collection';
 
-  const hasFilters = Boolean(debouncedQ || category || availability || featured || newArrival || popular);
-  const activeSheetCount = (availability ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
+  const hasFilters = Boolean(debouncedQ || category || color || availability || featured || newArrival || popular);
+  const activeSheetCount = (availability ? 1 : 0) + (color ? 1 : 0) + (sort !== 'newest' ? 1 : 0);
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-4 pb-10 sm:py-10 space-y-4 sm:space-y-6">
@@ -128,7 +135,7 @@ function CatalogBrowserInner() {
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search name or product code"
+            placeholder="Search name, code or color"
             className="w-full h-11 rounded-full border border-border-soft bg-surface pl-11 pr-4 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
           />
         </div>
@@ -153,6 +160,7 @@ function CatalogBrowserInner() {
           type="button"
           onClick={() => {
             setCategory('');
+            setColor('');
             setPage(1);
           }}
           className={cn(
@@ -170,6 +178,7 @@ function CatalogBrowserInner() {
             type="button"
             onClick={() => {
               setCategory(cat.slug);
+              setColor('');
               setPage(1);
             }}
             className={cn(
@@ -193,6 +202,57 @@ function CatalogBrowserInner() {
           </button>
         )}
       </div>
+
+      {/* Dynamic Color Filter Chips (from admin-managed product colors) */}
+      {availableColors.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Filter by color">
+          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-ink-muted pr-1">
+            Color
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setColor('');
+              setPage(1);
+            }}
+            className={cn(
+              'rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
+              color === ''
+                ? 'border-maroon bg-maroon text-white'
+                : 'border-border-soft bg-surface text-charcoal hover:bg-ivory-deep'
+            )}
+          >
+            All
+          </button>
+          {availableColors.map((colorName) => {
+            const selected = color.toLowerCase() === colorName.toLowerCase();
+            return (
+              <button
+                key={colorName}
+                type="button"
+                onClick={() => {
+                  setColor(selected ? '' : colorName);
+                  setPage(1);
+                }}
+                aria-pressed={selected}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer',
+                  selected
+                    ? 'border-maroon bg-maroon text-white'
+                    : 'border-border-soft bg-surface text-charcoal hover:bg-ivory-deep'
+                )}
+              >
+                <span
+                  className="h-3 w-3 shrink-0 rounded-full border border-black/15"
+                  style={{ backgroundColor: resolveColorSwatch(colorName) }}
+                  aria-hidden="true"
+                />
+                {colorName}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* 2-Column Mobile / 3-4 Column Desktop Grid */}
       {isError ? (
@@ -263,12 +323,18 @@ function CatalogBrowserInner() {
         sort={sort}
         sortOptions={sortOptions}
         availability={availability}
+        color={color}
+        availableColors={availableColors}
         onSelectSort={(nextSort) => {
           setSort(nextSort);
           setPage(1);
         }}
         onSelectAvailability={(nextAvail) => {
           setAvailability(nextAvail);
+          setPage(1);
+        }}
+        onSelectColor={(nextColor) => {
+          setColor(nextColor);
           setPage(1);
         }}
         onReset={clearAllFilters}

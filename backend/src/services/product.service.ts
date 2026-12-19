@@ -11,6 +11,7 @@ import { serializeProduct } from './product.serializer';
 export interface ProductListParams {
   q?: string;
   category?: string;
+  color?: string;
   availability?: string;
   featured?: string;
   newArrival?: string;
@@ -79,15 +80,24 @@ export class ProductService {
         return {
           items: [],
           showPrices: settings.showPrices,
+          availableColors: [],
           meta: { page: params.page ?? 1, limit: params.limit ?? 12, total: 0, totalPages: 0 },
         };
       }
       filter.categoryId = category._id;
     }
 
+    // Collect dynamic color options within the current category/active scope (before applying color filter)
+    const colorScopeFilter: FilterQuery<IProduct> = { ...filter };
+
     if (params.q) {
       const rx = new RegExp(escapeRegex(params.q.trim()), 'i');
-      filter.$or = [{ name: rx }, { sku: rx }, { fabric: rx }];
+      filter.$or = [{ name: rx }, { sku: rx }, { fabric: rx }, { colors: rx }];
+    }
+
+    if (params.color) {
+      const colorRx = new RegExp(`^${escapeRegex(params.color.trim())}$`, 'i');
+      filter.colors = colorRx;
     }
 
     if (params.availability) filter.availability = params.availability;
@@ -106,7 +116,7 @@ export class ProductService {
     }
     const sort = SORT_MAP[sortKey] ?? SORT_MAP.newest;
 
-    const [docs, total] = await Promise.all([
+    const [docs, total, rawColors] = await Promise.all([
       Product.find(filter)
         .populate('categoryId', 'name slug active')
         .sort(sort)
@@ -114,11 +124,24 @@ export class ProductService {
         .limit(limit)
         .lean(),
       Product.countDocuments(filter),
+      Product.distinct('colors', colorScopeFilter),
     ]);
+
+    const colorMap = new Map<string, string>();
+    for (const c of rawColors) {
+      if (typeof c === 'string') {
+        const trimmed = c.trim();
+        if (trimmed && !colorMap.has(trimmed.toLowerCase())) {
+          colorMap.set(trimmed.toLowerCase(), trimmed);
+        }
+      }
+    }
+    const availableColors = Array.from(colorMap.values()).sort((a, b) => a.localeCompare(b));
 
     return {
       items: docs.map((d) => serializeProduct(d as unknown as Record<string, unknown>, redactPrice)),
       showPrices: settings.showPrices,
+      availableColors,
       meta: {
         page,
         limit,

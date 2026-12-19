@@ -201,8 +201,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             )}
           </button>
 
-          {/* Mobile Compact 3-Dot Menu */}
-          <div className="relative lg:hidden" ref={menuRef}>
+          {/* Mobile Admin Studio Label + Compact 3-Dot Menu */}
+          <div className="relative flex items-center gap-2 lg:hidden" ref={menuRef}>
+            <span className="text-[11px] font-bold tracking-[0.02em] text-ink-muted whitespace-nowrap">
+              Admin Studio
+            </span>
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}

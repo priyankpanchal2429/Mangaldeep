@@ -4,6 +4,7 @@ import { AvailabilityStatus, PaginationMeta, Product, ProductImage } from '@/typ
 export interface ProductQueryParams {
   q?: string;
   category?: string;
+  color?: string;
   availability?: AvailabilityStatus | '';
   featured?: boolean;
   newArrival?: boolean;
@@ -17,6 +18,7 @@ export interface ProductQueryParams {
 export interface ProductListResponse {
   items: Product[];
   showPrices: boolean;
+  availableColors: string[];
   meta: PaginationMeta;
 }
 
@@ -40,9 +42,14 @@ export interface ProductPayload {
 
 export const productsApi = {
   async list(params: ProductQueryParams = {}): Promise<ProductListResponse> {
-    const res = await apiClient.get<{ items: Product[]; showPrices: boolean }>('/products', {
+    const res = await apiClient.get<{
+      items: Product[];
+      showPrices: boolean;
+      availableColors?: string[];
+    }>('/products', {
       q: params.q,
       category: params.category,
+      color: params.color || undefined,
       availability: params.availability || undefined,
       featured: params.featured ? 'true' : undefined,
       newArrival: params.newArrival ? 'true' : undefined,
@@ -55,6 +62,7 @@ export const productsApi = {
     return {
       items: res.data.items,
       showPrices: res.data.showPrices,
+      availableColors: res.data.availableColors ?? [],
       meta: res.meta ?? { page: 1, limit: 12, total: res.data.items.length, totalPages: 1 },
     };
   },

@@ -62,7 +62,7 @@ export function CustomerFooter({
             )}
           </div>
 
-          <p className="text-[12.5px] leading-relaxed text-ink-muted">
+          <p className="text-[11px] leading-snug text-ink-muted">
             {settings?.description ||
               'Traditional Indian wear — sarees, chaniya choli, blouses, dupattas & lehengas. Tap below to chat or call directly.'}
           </p>
@@ -103,7 +103,7 @@ export function CustomerFooter({
       <div className="hidden items-center justify-between gap-6 rounded-3xl border border-border-soft bg-surface px-8 py-6 shadow-soft md:flex">
         <div className="max-w-sm">
           <BrandLogo name={companyName} logoUrl={settings?.logo?.url} size="md" />
-          <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
+          <p className="mt-1.5 text-[11.5px] leading-snug text-ink-muted">
             {settings?.description ||
               'Traditional Indian wear — sarees, chaniya choli, blouses, dupattas & lehengas.'}
           </p>

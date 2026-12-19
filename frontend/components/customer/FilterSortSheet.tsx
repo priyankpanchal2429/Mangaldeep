@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { AvailabilityStatus } from '@/types';
 import { AVAILABILITY_META } from '@/lib/constants';
+import { resolveColorSwatch } from '@/lib/colorSwatches';
 import { cn } from '@/lib/cn';
 
 interface SortOption {
@@ -17,8 +18,11 @@ interface FilterSortSheetProps {
   sort: string;
   sortOptions: readonly SortOption[];
   availability: '' | AvailabilityStatus;
+  color?: string;
+  availableColors?: string[];
   onSelectSort: (sort: string) => void;
   onSelectAvailability: (availability: '' | AvailabilityStatus) => void;
+  onSelectColor?: (color: string) => void;
   onReset: () => void;
   onClose: () => void;
 }
@@ -39,8 +43,11 @@ export function FilterSortSheet({
   sort,
   sortOptions,
   availability,
+  color = '',
+  availableColors = [],
   onSelectSort,
   onSelectAvailability,
+  onSelectColor,
   onReset,
   onClose,
 }: FilterSortSheetProps) {
@@ -134,6 +141,53 @@ export function FilterSortSheet({
             })}
           </div>
         </div>
+
+        {onSelectColor && availableColors.length > 0 && (
+          <div>
+            <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+              Color
+            </p>
+            <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1">
+              <button
+                type="button"
+                onClick={() => onSelectColor('')}
+                aria-pressed={color === ''}
+                className={cn(
+                  'min-h-10 rounded-full border px-3.5 text-xs font-bold transition-colors cursor-pointer',
+                  color === ''
+                    ? 'border-maroon bg-maroon text-white'
+                    : 'border-border-soft bg-ivory-deep text-charcoal hover:bg-champagne'
+                )}
+              >
+                All colors
+              </button>
+              {availableColors.map((colorName) => {
+                const selected = color.toLowerCase() === colorName.toLowerCase();
+                return (
+                  <button
+                    key={colorName}
+                    type="button"
+                    onClick={() => onSelectColor(selected ? '' : colorName)}
+                    aria-pressed={selected}
+                    className={cn(
+                      'inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-xs font-bold transition-colors cursor-pointer',
+                      selected
+                        ? 'border-maroon bg-maroon text-white'
+                        : 'border-border-soft bg-ivory-deep text-charcoal hover:bg-champagne'
+                    )}
+                  >
+                    <span
+                      className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15"
+                      style={{ backgroundColor: resolveColorSwatch(colorName) }}
+                      aria-hidden="true"
+                    />
+                    {colorName}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="flex items-center gap-3 pt-1">
           <button

@@ -124,7 +124,7 @@ export default function CustomerHomePage() {
               type="search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search sarees, lehengas, product code"
+              placeholder="Search sarees, lehengas, color"
               className="w-full h-11 rounded-full bg-surface border border-border-soft pl-11 pr-4 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
             />
           </div>

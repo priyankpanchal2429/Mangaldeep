@@ -56,6 +56,7 @@ export function ImageGalleryZoom({
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const programmaticScrollRef = useRef<number | null>(null);
   const pinchRef = useRef<{ startDist: number; startScale: number } | null>(null);
   const panRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(null);
   const lastTapRef = useRef<number>(0);
@@ -77,9 +78,24 @@ export function ImageGalleryZoom({
     if (!el || !el.clientWidth || controlledIndex === undefined) return;
     const targetLeft = controlledIndex * el.clientWidth;
     if (Math.abs(el.scrollLeft - targetLeft) > 8) {
+      if (programmaticScrollRef.current) {
+        window.clearTimeout(programmaticScrollRef.current);
+      }
+      // Temporarily ignore onScroll during smooth jump so it cannot bounce activeIndex back to 0
+      programmaticScrollRef.current = window.setTimeout(() => {
+        programmaticScrollRef.current = null;
+      }, 450);
       el.scrollTo({ left: targetLeft, behavior: 'smooth' });
     }
   }, [controlledIndex]);
+
+  useEffect(() => {
+    return () => {
+      if (programmaticScrollRef.current) {
+        window.clearTimeout(programmaticScrollRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!zoomOpen) return;
@@ -105,6 +121,12 @@ export function ImageGalleryZoom({
     const clamped = (index + images.length) % images.length;
     setActiveIndex(clamped);
     if (trackRef.current) {
+      if (programmaticScrollRef.current) {
+        window.clearTimeout(programmaticScrollRef.current);
+      }
+      programmaticScrollRef.current = window.setTimeout(() => {
+        programmaticScrollRef.current = null;
+      }, 450);
       trackRef.current.scrollTo({
         left: clamped * trackRef.current.clientWidth,
         behavior: 'smooth',
@@ -113,6 +135,7 @@ export function ImageGalleryZoom({
   };
 
   const handleTrackScroll = () => {
+    if (programmaticScrollRef.current !== null) return;
     const el = trackRef.current;
     if (!el || !el.clientWidth) return;
     const idx = Math.max(0, Math.min(images.length - 1, Math.round(el.scrollLeft / el.clientWidth)));
