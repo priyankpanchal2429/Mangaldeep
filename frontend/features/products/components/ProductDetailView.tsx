@@ -331,7 +331,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
                 <p className="text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-ink-muted">
                   {item.label}
                 </p>
-                <p className="mt-0.5 text-[13.5px] font-extrabold text-charcoal leading-snug break-words">
+                <p className="mt-0.5 text-[13.5px] font-normal text-charcoal leading-snug break-words">
                   {item.value}
                 </p>
               </div>
