@@ -4,7 +4,7 @@ import React from 'react';
 import { Pencil, Trash2, Eye, EyeOff } from 'lucide-react';
 import { Product } from '@/types';
 import { AVAILABILITY_META } from '@/lib/constants';
-import { formatInrPrice } from '@/lib/formatters';
+import { formatInrPrice, optimizeImageUrl } from '@/lib/formatters';
 import { Badge, Button } from '@/components/ui';
 
 interface ProductTableProps {
@@ -32,8 +32,10 @@ export function ProductTable({ items, onToggleActive, onEdit, onDelete }: Produc
                 <div className="h-20 w-16 rounded-xl overflow-hidden border border-border-soft bg-ivory-deep shrink-0">
                   {product.images[0]?.url && (
                     <img
-                      src={product.images[0].url}
+                      src={optimizeImageUrl(product.images[0].url, 160)}
                       alt={product.name}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-top"
                     />
                   )}
@@ -138,8 +140,10 @@ export function ProductTable({ items, onToggleActive, onEdit, onDelete }: Produc
                       <div className="h-12 w-10 rounded-lg overflow-hidden border border-border-soft bg-ivory-deep shrink-0">
                         {product.images[0]?.url && (
                           <img
-                            src={product.images[0].url}
+                            src={optimizeImageUrl(product.images[0].url, 120)}
                             alt={product.name}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover object-top"
                           />
                         )}

@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Banner } from '@/types';
+import { optimizeImageUrl } from '@/lib/formatters';
 
 export function PromoBannersSection({ banners }: { banners: Banner[] }) {
   if (banners.length === 0) return null;
@@ -17,9 +18,10 @@ export function PromoBannersSection({ banners }: { banners: Banner[] }) {
             className="group relative overflow-hidden rounded-3xl border border-border-soft bg-ivory-deep aspect-[16/9] flex flex-col justify-end p-5 sm:p-7"
           >
             <img
-              src={banner.image.url}
+              src={optimizeImageUrl(banner.image.url, 800)}
               alt={banner.title}
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-charcoal/25 to-transparent" />

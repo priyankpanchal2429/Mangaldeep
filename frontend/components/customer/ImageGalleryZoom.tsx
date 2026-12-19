@@ -330,8 +330,10 @@ export function ImageGalleryZoom({
                 )}
               >
                 <img
-                  src={img.url}
+                  src={optimizeImageUrl(img.url, 120)}
                   alt={img.alt || `${productName} ${idx + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   className="h-9 w-9 rounded-lg object-cover object-top"
                 />
                 <span>{getProductImageLabel(img.alt, idx, productName)}</span>

@@ -20,7 +20,7 @@ async function fetchProductForMetadata(slug: string): Promise<Product | null> {
 
 /**
  * Generates dynamic Open Graph metadata so WhatsApp & social shares display
- * the real product name, SKU, description, and cover photograph.
+ * the real product name, product code, description, and cover photograph.
  */
 export async function generateMetadata({
   params,

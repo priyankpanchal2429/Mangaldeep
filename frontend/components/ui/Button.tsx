@@ -13,9 +13,9 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary: 'bg-maroon text-white hover:bg-maroon-dark border border-maroon',
   secondary: 'bg-ivory-deep text-charcoal hover:bg-champagne border border-border-soft',
-  outline: 'bg-white text-charcoal border border-border-strong hover:bg-ivory-deep',
+  outline: 'bg-surface text-charcoal border border-border-strong hover:bg-ivory-deep',
   ghost: 'bg-transparent text-charcoal hover:bg-ivory-deep border border-transparent',
-  danger: 'bg-danger text-white hover:bg-[#6E151B] border border-danger',
+  danger: 'bg-danger text-white hover:bg-maroon-dark border border-danger',
   gold: 'bg-gold text-white hover:bg-gold-dark border border-gold',
   whatsapp: 'bg-maroon text-white hover:bg-maroon-dark border border-maroon',
 };
