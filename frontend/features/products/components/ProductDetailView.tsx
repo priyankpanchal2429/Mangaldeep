@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Heart, MessageCircle, Share2, Tag } from 'lucide-react';
+import { ArrowLeft, Heart, MessageCircle, Share2 } from 'lucide-react';
 import { useProduct } from '@/features/products/hooks';
 import { useSettings } from '@/features/settings/hooks';
 import { useSavedProducts } from '@/features/saved/useSavedProducts';
@@ -21,6 +21,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
   const { data, isLoading, isError } = useProduct(slug);
   const { isSaved, toggleSaved } = useSavedProducts();
 
+  const [activeImage, setActiveImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [descExpanded, setDescExpanded] = useState(false);
@@ -28,19 +29,20 @@ export function ProductDetailView({ slug }: { slug: string }) {
   useEffect(() => {
     const prod = data?.product;
     if (!prod) return;
-    setSelectedSize(prod.sizes.length === 1 ? prod.sizes[0] : null);
-    setSelectedColor(prod.colors.length === 1 ? prod.colors[0] : null);
+    setActiveImage(0);
+    setSelectedSize(prod.sizes.length > 0 ? prod.sizes[0] : null);
+    setSelectedColor(prod.colors.length > 0 ? prod.colors[0] : null);
   }, [data?.product]);
 
   if (isLoading) {
     return (
       <div className="mx-auto max-w-6xl md:px-6 md:py-10 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-        <Skeleton className="aspect-[3/3.6] w-full md:rounded-3xl" />
-        <div className="px-4 md:px-0 space-y-4">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-10 w-4/5" />
-          <Skeleton className="h-7 w-24" />
-          <Skeleton className="h-24 w-full" />
+        <Skeleton className="aspect-[3/3.4] w-full md:rounded-3xl" />
+        <div className="px-5 md:px-0 space-y-4">
+          <Skeleton className="h-12 w-full rounded-2xl" />
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-9 w-4/5" />
+          <Skeleton className="h-28 w-full rounded-2xl" />
           <Skeleton className="h-12 w-full rounded-full" />
         </div>
       </div>
@@ -99,11 +101,19 @@ export function ProductDetailView({ slug }: { slug: string }) {
     }
   };
 
-  const longDescription = product.description.length > 160;
+  const longDescription = product.description.length > 180;
   const visibleDescription =
     longDescription && !descExpanded
-      ? `${product.description.slice(0, 160).trim()}...`
+      ? `${product.description.slice(0, 180).trim()}...`
       : product.description;
+
+  const primaryColorLabel = selectedColor || product.colors[0] || '';
+  const specs = [
+    ...(product.fabric ? [{ label: 'Fabric', value: product.fabric }] : []),
+    { label: 'Availability', value: avail.label },
+    ...(primaryColorLabel ? [{ label: 'Color', value: primaryColorLabel }] : []),
+    { label: 'Code', value: product.sku },
+  ];
 
   return (
     <div className="pb-28 md:pb-12">
@@ -111,9 +121,9 @@ export function ProductDetailView({ slug }: { slug: string }) {
       <div className="hidden md:flex mx-auto max-w-6xl items-center justify-between px-6 pt-6 pb-4">
         <Link
           href={product.category ? `/products?category=${product.category.slug}` : '/products'}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-maroon transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-maroon transition-colors"
         >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
           Back to {product.category?.name ?? 'collection'}
         </Link>
         <div className="flex items-center gap-2">
@@ -122,118 +132,125 @@ export function ProductDetailView({ slug }: { slug: string }) {
             onClick={handleSave}
             aria-label={saved ? 'Remove from saved' : 'Save product'}
             className={cn(
-              'inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-surface px-3.5 text-xs font-medium cursor-pointer hover:bg-ivory-deep transition-colors',
-              saved ? 'text-maroon' : 'text-charcoal'
+              'inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-surface px-3.5 text-xs font-semibold cursor-pointer hover:bg-ivory-deep transition-colors',
+              saved ? 'text-maroon border-maroon/40' : 'text-charcoal'
             )}
           >
-            <Heart className="h-3.5 w-3.5" strokeWidth={1.6} fill={saved ? 'currentColor' : 'none'} />
+            <Heart className="h-3.5 w-3.5" strokeWidth={1.8} fill={saved ? 'currentColor' : 'none'} />
             {saved ? 'Saved' : 'Save'}
           </button>
           <button
             type="button"
             onClick={() => void handleShare()}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-surface px-3.5 text-xs font-medium text-charcoal cursor-pointer hover:bg-ivory-deep transition-colors"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-soft bg-surface px-3.5 text-xs font-semibold text-charcoal cursor-pointer hover:bg-ivory-deep transition-colors"
           >
-            <Share2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <Share2 className="h-3.5 w-3.5" strokeWidth={1.8} />
             Share
           </button>
         </div>
       </div>
 
-      {/* Main Split (Mobile: edge-to-edge swipe gallery + overlapping rounded-t-3xl sheet) */}
+      {/* Main Split */}
       <div className="mx-auto max-w-6xl md:px-6 grid grid-cols-1 md:grid-cols-2 md:gap-10 lg:gap-14 items-start">
         <ImageGalleryZoom
           images={product.images}
           productName={product.name}
+          activeIndex={activeImage}
+          onActiveIndexChange={setActiveImage}
+          hideThumbnails
           overlayTop={
             <div className="md:hidden absolute top-3 left-3 right-3 z-20 flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => router.back()}
                 aria-label="Back to catalog"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-charcoal shadow-sm cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[#1F1113] shadow-sm cursor-pointer"
               >
                 <ArrowLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
               </button>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handleShare()}
-                  aria-label={`Share ${product.name}`}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-charcoal shadow-sm cursor-pointer"
-                >
-                  <Share2 className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  aria-pressed={saved}
-                  aria-label={`${saved ? 'Remove' : 'Save'} ${product.name}`}
-                  className={cn(
-                    'flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow-sm cursor-pointer',
-                    saved ? 'text-maroon' : 'text-charcoal'
-                  )}
-                >
-                  <Heart
-                    className="h-[18px] w-[18px]"
-                    strokeWidth={2.1}
-                    fill={saved ? 'currentColor' : 'none'}
-                    aria-hidden="true"
-                  />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => void handleShare()}
+                aria-label={`Share ${product.name}`}
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[#1F1113] shadow-sm cursor-pointer"
+              >
+                <Share2 className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
+              </button>
             </div>
           }
         />
 
-        {/* Overlapping White Detail Sheet */}
-        <div className="relative z-10 -mt-6 md:mt-0 rounded-t-3xl md:rounded-3xl bg-surface md:border md:border-border-soft px-5 pt-6 pb-8 md:p-8 space-y-5 md:sticky md:top-24">
-          {/* Meta row: Category / Status dot (NO fake star reviews) */}
-          <div className="flex items-center justify-between gap-2 text-xs">
+        {/* Overlapping Rounded-T-3xl Detail Sheet (matches reference layout) */}
+        <div className="relative z-10 -mt-6 md:mt-0 rounded-t-[30px] md:rounded-3xl bg-surface md:border md:border-border-soft px-5 pt-5 pb-8 md:p-7 space-y-5 md:sticky md:top-24">
+          {/* Angle Switcher Thumbnail Pills */}
+          {product.images.length > 1 && (
+            <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+              {product.images.map((img, idx) => {
+                const active = activeImage === idx;
+                const label = img.alt || (idx === 0 ? 'Full Look' : `View ${idx + 1}`);
+                return (
+                  <button
+                    key={`${img.publicId}-pill-${idx}`}
+                    type="button"
+                    onClick={() => setActiveImage(idx)}
+                    aria-pressed={active}
+                    className={cn(
+                      'inline-flex h-14 shrink-0 items-center gap-2.5 rounded-2xl border pl-1.5 pr-4 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap',
+                      active
+                        ? 'border-maroon bg-champagne/55 text-maroon'
+                        : 'border-border-soft bg-surface text-charcoal hover:bg-ivory-deep'
+                    )}
+                  >
+                    <img
+                      src={img.url}
+                      alt={label}
+                      className="h-11 w-10 rounded-xl object-cover object-top"
+                    />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Category (left) + Color (right) in brand red */}
+          <div className="flex items-center justify-between gap-3 text-xs font-extrabold text-maroon">
             <Link
               href={product.category ? `/products?category=${product.category.slug}` : '/products'}
-              className="text-ink-muted hover:text-maroon transition-colors"
+              className="hover:underline truncate"
             >
-              {product.newArrival ? 'New season' : product.category?.name ?? 'Collection'}
+              {product.category?.name ?? 'Collection'}
+              {product.newArrival ? ' · New In' : ''}
             </Link>
-            <span className="inline-flex items-center gap-1.5 font-medium text-charcoal">
-              <span className={cn('h-2 w-2 rounded-full', avail.dotClass)} />
-              {avail.label}
-            </span>
+            {primaryColorLabel && (
+              <span className="shrink-0 truncate">{primaryColorLabel}</span>
+            )}
           </div>
 
-          {/* Title Left + Price Right */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0 space-y-1">
-              <h1 className="font-sans text-2xl sm:text-3xl font-bold text-charcoal leading-[1.15] tracking-[-0.025em]">
-                {product.name}
-              </h1>
-              <p className="text-xs text-ink-subtle font-mono">
-                Code: {product.sku}
-              </p>
-            </div>
-            <div className="shrink-0 text-right pt-0.5">
+          {/* Product Title (left) + Price (right) */}
+          <div className="flex items-start justify-between gap-4 -mt-3">
+            <h1 className="min-w-0 font-sans text-[22px] sm:text-3xl font-extrabold text-charcoal leading-[1.2] tracking-[-0.025em]">
+              {product.name}
+            </h1>
+            <div className="shrink-0 text-right">
               {showPrices && product.price !== null ? (
-                <p className="text-xl sm:text-2xl font-bold text-charcoal tabular-nums">
+                <p className="text-[22px] sm:text-2xl font-extrabold text-maroon leading-none tabular-nums">
                   {formatInrPrice(product.price)}
                 </p>
               ) : (
-                <p className="rounded-full bg-ivory-deep px-3 py-1 text-[11px] font-medium text-maroon whitespace-nowrap">
+                <p className="rounded-full bg-champagne px-3 py-1 text-[11px] font-bold text-maroon whitespace-nowrap">
                   Inquire for price
                 </p>
               )}
             </div>
           </div>
 
-          {/* Interactive Size Pills */}
+          {/* SELECT SIZE / FIT (rounded-2xl buttons matching screenshot) */}
           {product.sizes.length > 0 && (
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-charcoal">Size</span>
-                {selectedSize && (
-                  <span className="text-xs text-ink-muted">{selectedSize}</span>
-                )}
-              </div>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-ink-muted">
+                Select Size / Fit
+              </p>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((size) => {
                   const active = selectedSize === size;
@@ -242,11 +259,12 @@ export function ProductDetailView({ slug }: { slug: string }) {
                       key={size}
                       type="button"
                       onClick={() => setSelectedSize(active ? null : size)}
+                      aria-pressed={active}
                       className={cn(
-                        'min-w-[44px] h-10 rounded-full px-4 text-xs font-medium transition-colors duration-150 cursor-pointer',
+                        'min-w-[50px] h-12 rounded-2xl border px-4 text-sm font-extrabold transition-colors duration-150 cursor-pointer',
                         active
-                          ? 'bg-maroon text-white'
-                          : 'bg-ivory-deep text-charcoal hover:bg-champagne'
+                          ? 'bg-maroon border-maroon text-white shadow-xs'
+                          : 'bg-surface border-border-soft text-charcoal hover:border-maroon/40'
                       )}
                     >
                       {size}
@@ -257,15 +275,12 @@ export function ProductDetailView({ slug }: { slug: string }) {
             </div>
           )}
 
-          {/* Interactive Color Pills */}
-          {product.colors.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-charcoal">Color</span>
-                {selectedColor && (
-                  <span className="text-xs text-ink-muted">{selectedColor}</span>
-                )}
-              </div>
+          {/* Optional Color Selector when multiple colors exist */}
+          {product.colors.length > 1 && (
+            <div className="space-y-2">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-ink-muted">
+                Available Colors
+              </p>
               <div className="flex flex-wrap gap-2">
                 {product.colors.map((color) => {
                   const active = selectedColor === color;
@@ -273,12 +288,13 @@ export function ProductDetailView({ slug }: { slug: string }) {
                     <button
                       key={color}
                       type="button"
-                      onClick={() => setSelectedColor(active ? null : color)}
+                      onClick={() => setSelectedColor(color)}
+                      aria-pressed={active}
                       className={cn(
-                        'h-9 rounded-full px-4 text-xs font-medium transition-colors duration-150 cursor-pointer border',
+                        'h-9 rounded-full border px-3.5 text-xs font-bold transition-colors cursor-pointer',
                         active
-                          ? 'bg-maroon text-white border-maroon'
-                          : 'bg-surface text-charcoal border-border-soft hover:bg-ivory-deep'
+                          ? 'bg-maroon border-maroon text-white'
+                          : 'bg-ivory-deep border-border-soft text-charcoal hover:border-maroon/40'
                       )}
                     >
                       {color}
@@ -289,65 +305,87 @@ export function ProductDetailView({ slug }: { slug: string }) {
             </div>
           )}
 
-          {/* Description with Read more */}
+          {/* 2x2 Rounded Specs Box (Fabric / Availability / Color / Code) */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-[22px] border border-border-soft bg-ivory-deep p-4">
+            {specs.map((item) => (
+              <div key={item.label} className="min-w-0">
+                <p className="text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-ink-muted">
+                  {item.label}
+                </p>
+                <p className="mt-0.5 text-[13.5px] font-extrabold text-charcoal leading-snug break-words">
+                  {item.value}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Description */}
           {product.description && (
-            <div className="space-y-1.5">
-              <h2 className="text-xs font-semibold text-charcoal">Description</h2>
-              <p className="text-sm text-ink-muted leading-relaxed whitespace-pre-line">
-                {visibleDescription}
-                {longDescription && (
-                  <button
-                    type="button"
-                    onClick={() => setDescExpanded((v) => !v)}
-                    className="ml-1.5 font-medium text-maroon hover:underline cursor-pointer"
-                  >
-                    {descExpanded ? 'Read less' : 'Read more'}
-                  </button>
-                )}
-              </p>
-            </div>
+            <p className="text-[14px] text-ink-muted leading-relaxed whitespace-pre-line">
+              {visibleDescription}
+              {longDescription && (
+                <button
+                  type="button"
+                  onClick={() => setDescExpanded((v) => !v)}
+                  className="ml-1.5 font-bold text-maroon hover:underline cursor-pointer"
+                >
+                  {descExpanded ? 'Read less' : 'Read more'}
+                </button>
+              )}
+            </p>
           )}
 
-          {/* Fabric Meta */}
-          {product.fabric && (
-            <div className="flex items-center justify-between gap-4 border-t border-border-soft pt-4 text-xs">
-              <span className="text-ink-muted">Fabric</span>
-              <span className="font-medium text-charcoal text-right">{product.fabric}</span>
-            </div>
-          )}
+          {/* Soft Red Inquiry Only Notice Box */}
+          <div className="rounded-2xl border border-border-soft bg-champagne/65 px-4 py-3.5 text-[12.5px] font-bold leading-relaxed text-maroon">
+            Inquiry Only: Online checkout is disabled. Tap For More Details on WhatsApp to check
+            stock, sizes &amp; final price.
+          </div>
 
           {/* Desktop Action Row */}
-          <div className="hidden md:flex items-center gap-3 pt-2">
-            <div className="inline-flex h-12 items-center gap-1.5 rounded-full bg-ivory-deep px-4 text-xs font-mono text-charcoal shrink-0">
-              <Tag className="h-3.5 w-3.5 text-maroon" strokeWidth={1.6} />
-              {product.sku}
-            </div>
+          <div className="hidden md:flex items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={handleSave}
+              className={cn(
+                'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border px-6 text-sm font-extrabold transition-colors cursor-pointer',
+                saved
+                  ? 'border-maroon/40 bg-champagne/60 text-maroon'
+                  : 'border-border-soft bg-ivory-deep text-charcoal hover:bg-champagne/40'
+              )}
+            >
+              <Heart className="h-4 w-4" strokeWidth={2.1} fill={saved ? 'currentColor' : 'none'} />
+              <span>{saved ? 'Saved' : 'Save'}</span>
+            </button>
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-              <Button size="lg" className="w-full h-12 text-sm">
-                <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
-                Inquire on WhatsApp
+              <Button size="lg" className="w-full h-12 text-sm font-extrabold">
+                <MessageCircle className="h-4 w-4" strokeWidth={2.1} />
+                For More Details
               </Button>
             </a>
           </div>
-          <p className="hidden md:block text-center text-[11px] text-ink-subtle">
-            Digital catalog only — selected size &amp; color are included in your WhatsApp message
-          </p>
         </div>
       </div>
 
-      {/* Mobile Sticky Bottom Action Bar (Matches Reference Screen 3) */}
+      {/* Mobile Sticky Bottom Action Bar (Saved + For More Details) */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border-soft bg-surface/96 backdrop-blur-md px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
         <div className="flex items-center gap-2.5">
-          <Link
-            href={product.category ? `/products?category=${product.category.slug}` : '/products'}
-            className="inline-flex h-12 items-center justify-center rounded-full bg-ivory-deep px-4 text-xs font-medium text-charcoal whitespace-nowrap shrink-0"
+          <button
+            type="button"
+            onClick={handleSave}
+            className={cn(
+              'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border px-5 text-sm font-extrabold transition-colors cursor-pointer',
+              saved
+                ? 'border-maroon/40 bg-champagne/60 text-maroon'
+                : 'border-border-soft bg-ivory-deep text-charcoal'
+            )}
           >
-            {product.category?.name ?? product.sku}
-          </Link>
+            <Heart className="h-4 w-4" strokeWidth={2.1} fill={saved ? 'currentColor' : 'none'} />
+            <span>{saved ? 'Saved' : 'Save'}</span>
+          </button>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-0">
-            <Button size="lg" className="w-full h-12 text-sm">
-              <MessageCircle className="h-4 w-4" strokeWidth={1.7} />
-              Inquire on WhatsApp
+            <Button size="lg" className="w-full h-12 text-sm font-extrabold">
+              <MessageCircle className="h-4 w-4" strokeWidth={2.1} />
+              For More Details
             </Button>
           </a>
         </div>

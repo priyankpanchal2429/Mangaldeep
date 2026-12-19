@@ -1,10 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { Plus, X } from 'lucide-react';
 import { AvailabilityStatus, Category, Product, ProductImage } from '@/types';
 import { ProductPayload } from '@/features/products/api';
 import { Button, Input, Modal, Select, Textarea, Toggle, useToast } from '@/components/ui';
 import { MultiImageManager } from '@/components/admin/MultiImageManager';
+import { cn } from '@/lib/cn';
+
+const PRESET_SIZES = ['S', 'M', 'L', 'XL', 'XXL'] as const;
 
 interface ProductFormState {
   name: string;
@@ -14,7 +18,7 @@ interface ProductFormState {
   images: ProductImage[];
   price: string;
   colorsText: string;
-  sizesText: string;
+  sizes: string[];
   fabric: string;
   availability: AvailabilityStatus;
   featured: boolean;
@@ -32,7 +36,7 @@ const EMPTY_FORM: ProductFormState = {
   images: [],
   price: '',
   colorsText: '',
-  sizesText: '',
+  sizes: [],
   fabric: '',
   availability: 'in_stock',
   featured: false,
@@ -68,9 +72,11 @@ export function ProductFormModal({
 }: ProductFormModalProps) {
   const toast = useToast();
   const [form, setForm] = useState<ProductFormState>(EMPTY_FORM);
+  const [customSizeInput, setCustomSizeInput] = useState('');
 
   useEffect(() => {
     if (!open) return;
+    setCustomSizeInput('');
     if (editing) {
       setForm({
         name: editing.name,
@@ -80,7 +86,7 @@ export function ProductFormModal({
         images: editing.images,
         price: editing.price !== null ? String(editing.price) : '',
         colorsText: editing.colors.join(', '),
-        sizesText: editing.sizes.join(', '),
+        sizes: editing.sizes,
         fabric: editing.fabric,
         availability: editing.availability,
         featured: editing.featured,
@@ -93,6 +99,31 @@ export function ProductFormModal({
       setForm({ ...EMPTY_FORM, categoryId: categories[0]?.id ?? '' });
     }
   }, [open, editing, categories]);
+
+  const toggleSize = (size: string) => {
+    setForm((prev) => ({
+      ...prev,
+      sizes: prev.sizes.includes(size)
+        ? prev.sizes.filter((s) => s !== size)
+        : [...prev.sizes, size],
+    }));
+  };
+
+  const addCustomSize = () => {
+    const trimmed = customSizeInput.trim();
+    if (!trimmed) return;
+    setForm((prev) => ({
+      ...prev,
+      sizes: prev.sizes.some((s) => s.toLowerCase() === trimmed.toLowerCase())
+        ? prev.sizes
+        : [...prev.sizes, trimmed],
+    }));
+    setCustomSizeInput('');
+  };
+
+  const customSizes = form.sizes.filter(
+    (s) => !PRESET_SIZES.includes(s as (typeof PRESET_SIZES)[number]) && s.toLowerCase() !== 'free size'
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,7 +146,7 @@ export function ProductFormModal({
       images: form.images.map((img, i) => ({ ...img, order: i })),
       price: parsedPrice,
       colors: parseCsvList(form.colorsText),
-      sizes: parseCsvList(form.sizesText),
+      sizes: form.sizes,
       fabric: form.fabric.trim(),
       availability: form.availability,
       featured: form.featured,
@@ -201,13 +232,92 @@ export function ProductFormModal({
             onChange={(e) => setForm((f) => ({ ...f, colorsText: e.target.value }))}
             placeholder="Maroon, Ivory, Gold (comma separated)"
           />
-          <Input
-            id="prod-sizes"
-            label="Available Sizes"
-            value={form.sizesText}
-            onChange={(e) => setForm((f) => ({ ...f, sizesText: e.target.value }))}
-            placeholder="S, M, L, XL, Free Size (comma separated)"
-          />
+          <div className="space-y-2 sm:col-span-2">
+            <label className="block text-xs font-semibold text-charcoal">
+              Available Sizes
+              <span className="ml-1.5 font-normal text-ink-muted">(tap to select or add custom)</span>
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {PRESET_SIZES.map((size) => {
+                const selected = form.sizes.includes(size);
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => toggleSize(size)}
+                    aria-pressed={selected}
+                    className={cn(
+                      'min-w-[52px] h-11 rounded-2xl border px-3.5 text-sm font-extrabold transition-colors cursor-pointer',
+                      selected
+                        ? 'bg-maroon border-maroon text-white shadow-xs'
+                        : 'bg-surface border-border-soft text-charcoal hover:border-maroon/40'
+                    )}
+                  >
+                    {size}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => toggleSize('Free Size')}
+                aria-pressed={form.sizes.some((s) => s.toLowerCase() === 'free size')}
+                className={cn(
+                  'h-11 rounded-2xl border px-4 text-sm font-bold transition-colors cursor-pointer',
+                  form.sizes.some((s) => s.toLowerCase() === 'free size')
+                    ? 'bg-maroon border-maroon text-white shadow-xs'
+                    : 'bg-surface border-border-soft text-charcoal hover:border-maroon/40'
+                )}
+              >
+                Free Size
+              </button>
+            </div>
+
+            {/* Custom size input (e.g. Free Size, 38, 40, Unstitched) */}
+            <div className="flex gap-2 pt-1">
+              <input
+                type="text"
+                value={customSizeInput}
+                onChange={(e) => setCustomSizeInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustomSize();
+                  }
+                }}
+                placeholder="Write custom size (e.g. Free Size, 38, Unstitched)"
+                className="flex-1 h-10 rounded-xl border border-border-soft bg-surface px-3.5 text-sm text-charcoal placeholder:text-ink-subtle focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15"
+              />
+              <button
+                type="button"
+                onClick={addCustomSize}
+                className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border border-border-soft bg-ivory-deep px-3.5 text-xs font-bold text-charcoal hover:bg-champagne cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+                Add
+              </button>
+            </div>
+
+            {customSizes.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {customSizes.map((size) => (
+                  <span
+                    key={size}
+                    className="inline-flex items-center gap-1 rounded-full bg-champagne px-3 py-1 text-xs font-bold text-maroon"
+                  >
+                    {size}
+                    <button
+                      type="button"
+                      onClick={() => toggleSize(size)}
+                      aria-label={`Remove ${size}`}
+                      className="rounded-full p-0.5 hover:bg-maroon/15 cursor-pointer"
+                    >
+                      <X className="h-3 w-3" strokeWidth={2.2} aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <Textarea

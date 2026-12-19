@@ -9,6 +9,9 @@ interface ImageGalleryZoomProps {
   images: ProductImage[];
   productName: string;
   overlayTop?: React.ReactNode;
+  activeIndex?: number;
+  onActiveIndexChange?: (index: number) => void;
+  hideThumbnails?: boolean;
 }
 
 const MIN_SCALE = 1;
@@ -25,8 +28,28 @@ function getTouchDistance(t1: React.Touch, t2: React.Touch): number {
  * Swipeable snap-x multi-angle photo carousel with full pinch-to-zoom (1x–4x),
  * drag-to-pan, and double-tap zoom inside the fullscreen lightbox.
  */
-export function ImageGalleryZoom({ images, productName, overlayTop }: ImageGalleryZoomProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
+export function ImageGalleryZoom({
+  images,
+  productName,
+  overlayTop,
+  activeIndex: controlledIndex,
+  onActiveIndexChange,
+  hideThumbnails = false,
+}: ImageGalleryZoomProps) {
+  const [internalIndex, setInternalIndex] = useState(0);
+  const activeIndex = controlledIndex ?? internalIndex;
+
+  const setActiveIndex = useCallback(
+    (idx: number) => {
+      if (onActiveIndexChange) {
+        onActiveIndexChange(idx);
+      } else {
+        setInternalIndex(idx);
+      }
+    },
+    [onActiveIndexChange]
+  );
+
   const [zoomOpen, setZoomOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -46,6 +69,16 @@ export function ImageGalleryZoom({ images, productName, overlayTop }: ImageGalle
   useEffect(() => {
     resetZoom();
   }, [activeIndex, zoomOpen, resetZoom]);
+
+  // Keep carousel scroll position synced when controlled externally (e.g. from detail sheet pills)
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || !el.clientWidth || controlledIndex === undefined) return;
+    const targetLeft = controlledIndex * el.clientWidth;
+    if (Math.abs(el.scrollLeft - targetLeft) > 8) {
+      el.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    }
+  }, [controlledIndex]);
 
   useEffect(() => {
     if (!zoomOpen) return;
@@ -161,7 +194,7 @@ export function ImageGalleryZoom({ images, productName, overlayTop }: ImageGalle
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[3/3.6] w-full overflow-hidden border-b border-border-soft bg-champagne/40 md:rounded-3xl md:border">
+      <div className="relative aspect-[3/3.4] w-full overflow-hidden border-b border-border-soft bg-champagne/40 md:rounded-3xl md:border">
         <div
           ref={trackRef}
           onScroll={handleTrackScroll}
@@ -187,8 +220,9 @@ export function ImageGalleryZoom({ images, productName, overlayTop }: ImageGalle
         {overlayTop}
 
         {/* Bottom-left counter pill */}
-        <span className="absolute left-3.5 bottom-9 md:bottom-4 z-10 rounded-full bg-charcoal/75 px-2.5 py-1 text-[11px] font-bold text-white tabular-nums">
+        <span className="absolute left-3.5 bottom-9 md:bottom-4 z-10 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs tabular-nums">
           {activeIndex + 1}/{images.length}
+          {current.alt ? ` · ${current.alt}` : idxLabel(activeIndex)}
         </span>
 
         {/* Desktop zoom trigger */}
@@ -252,7 +286,7 @@ export function ImageGalleryZoom({ images, productName, overlayTop }: ImageGalle
       </div>
 
       {/* Horizontal Angle Thumbnail Pills */}
-      {images.length > 1 && (
+      {!hideThumbnails && images.length > 1 && (
         <div className="hidden md:flex gap-2 overflow-x-auto no-scrollbar pb-1">
           {images.map((img, idx) => {
             const active = idx === activeIndex;
@@ -274,7 +308,7 @@ export function ImageGalleryZoom({ images, productName, overlayTop }: ImageGalle
                   alt={img.alt || `${productName} ${idx + 1}`}
                   className="h-9 w-9 rounded-lg object-cover object-top"
                 />
-                <span>Photo {idx + 1}</span>
+                <span>{img.alt || `Photo ${idx + 1}`}</span>
               </button>
             );
           })}
@@ -355,4 +389,8 @@ export function ImageGalleryZoom({ images, productName, overlayTop }: ImageGalle
       )}
     </div>
   );
+}
+
+function idxLabel(index: number): string {
+  return index === 0 ? ' · Full Look' : ` · View ${index + 1}`;
 }
