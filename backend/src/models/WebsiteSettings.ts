@@ -115,6 +115,13 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
     homepageSections: {
       type: [homepageSectionSchema],
       default: () => DEFAULT_HOMEPAGE_SECTIONS.map((s) => ({ ...s })),
+      validate: {
+        validator: (sections: IHomepageSection[]) => {
+          const keys = sections.map((s) => s.key);
+          return new Set(keys).size === keys.length;
+        },
+        message: 'Duplicate homepage section keys are not allowed',
+      },
     },
   },
   {

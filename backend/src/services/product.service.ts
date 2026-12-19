@@ -17,6 +17,7 @@ export interface ProductListParams {
   featured?: string;
   newArrival?: string;
   popular?: string;
+  includeFacets?: string;
   active?: string;
   sort?: string;
   page?: number;
@@ -123,6 +124,8 @@ export class ProductService {
     }
     const sort = SORT_MAP[sortKey] ?? SORT_MAP.newest;
 
+    const shouldIncludeFacets = params.includeFacets === 'true';
+
     const [docs, total, rawColors, rawSizes] = await Promise.all([
       Product.find(filter)
         .populate('categoryId', 'name slug active')
@@ -131,8 +134,8 @@ export class ProductService {
         .limit(limit)
         .lean(),
       Product.countDocuments(filter),
-      Product.distinct('colors', facetScopeFilter),
-      Product.distinct('sizes', facetScopeFilter),
+      shouldIncludeFacets ? Product.distinct('colors', facetScopeFilter) : Promise.resolve([]),
+      shouldIncludeFacets ? Product.distinct('sizes', facetScopeFilter) : Promise.resolve([]),
     ]);
 
     const colorMap = new Map<string, string>();

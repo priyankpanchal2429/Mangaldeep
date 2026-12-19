@@ -50,7 +50,7 @@ export default function CategoriesPage() {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-maroon to-maroon-dark" />
+                <div className="absolute inset-0 bg-maroon" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/35 to-transparent" />
               <div className="relative z-10 text-ivory space-y-1">

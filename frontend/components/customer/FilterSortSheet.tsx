@@ -77,12 +77,12 @@ export function FilterSortSheet({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md space-y-5 rounded-t-3xl border border-border-soft bg-surface p-5 text-charcoal shadow-2xl sm:p-6 md:rounded-3xl"
+        className="w-full max-w-md space-y-5 rounded-t-3xl border border-border-soft bg-surface p-5 text-charcoal shadow-elevated sm:p-6 md:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 id="filter-sort-title" className="text-lg font-extrabold">
-            Filter &amp; Sort Collection
+          <h2 id="filter-sort-title" className="text-lg font-semibold">
+            Filter &amp; sort collection
           </h2>
           <button
             type="button"
@@ -95,8 +95,8 @@ export function FilterSortSheet({
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-muted">
-            Sort By
+          <p className="mb-2 text-xs font-medium text-ink-muted">
+            Sort by
           </p>
           <div className="flex flex-wrap gap-2">
             {sortOptions.map((option) => {
@@ -122,7 +122,7 @@ export function FilterSortSheet({
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+          <p className="mb-2 text-xs font-medium text-ink-muted">
             Availability
           </p>
           <div className="flex flex-wrap gap-2">
@@ -150,7 +150,7 @@ export function FilterSortSheet({
 
         {onSelectColor && availableColors.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+            <p className="mb-2 text-xs font-medium text-ink-muted">
               Color
             </p>
             <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1">
@@ -197,7 +197,7 @@ export function FilterSortSheet({
 
         {onSelectSize && availableSizes.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+            <p className="mb-2 text-xs font-medium text-ink-muted">
               Size
             </p>
             <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1">
@@ -248,9 +248,9 @@ export function FilterSortSheet({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-12 flex-1 rounded-full bg-maroon text-sm font-extrabold text-white shadow-md transition-opacity hover:opacity-95 cursor-pointer"
+            className="min-h-12 flex-1 rounded-full bg-maroon text-sm font-semibold text-white shadow-soft transition-opacity hover:opacity-95 cursor-pointer"
           >
-            Show Matching Outfits
+            Show matching outfits
           </button>
         </div>
       </div>

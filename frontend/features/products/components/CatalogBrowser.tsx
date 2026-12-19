@@ -11,6 +11,7 @@ import { FilterSortSheet } from '@/components/customer/FilterSortSheet';
 import { Button, EmptyState, ProductCardSkeleton } from '@/components/ui';
 import { PRODUCT_SORT_OPTIONS } from '@/lib/constants';
 import { resolveColorSwatch } from '@/lib/colorSwatches';
+import { isBlouseCategory } from '@/lib/formatters';
 import { AvailabilityStatus } from '@/types';
 import { cn } from '@/lib/cn';
 
@@ -98,6 +99,7 @@ function CatalogBrowserInner() {
     featured: featured || undefined,
     newArrival: newArrival || undefined,
     popular: popular || undefined,
+    includeFacets: true,
     sort,
     page,
     limit: 12,
@@ -119,10 +121,9 @@ function CatalogBrowserInner() {
     router.replace('/products', { scroll: false });
   };
 
-  const activeCategoryName = categories.find((c) => c.slug === category)?.name;
-  const isBlouseView =
-    category.toLowerCase().includes('blouse') ||
-    (activeCategoryName?.toLowerCase().includes('blouse') ?? false);
+  const activeCategory = categories.find((c) => c.slug === category);
+  const activeCategoryName = activeCategory?.name;
+  const isBlouseView = isBlouseCategory(activeCategory ?? { slug: category });
   const heading = featured
     ? 'Featured'
     : newArrival
@@ -233,7 +234,7 @@ function CatalogBrowserInner() {
       {/* Dynamic Color Filter Chips (from admin-managed product colors) */}
       {availableColors.length > 0 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Filter by color">
-          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-ink-muted pr-1">
+          <span className="shrink-0 text-xs font-medium text-ink-muted pr-1">
             Color
           </span>
           <button
@@ -278,7 +279,7 @@ function CatalogBrowserInner() {
       {/* Dynamic Blouse Size Filter Chips (from admin-managed product sizes) */}
       {(isBlouseView || Boolean(size)) && availableSizes.length > 0 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Filter by size">
-          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-ink-muted pr-1">
+          <span className="shrink-0 text-xs font-medium text-ink-muted pr-1">
             Size
           </span>
           <button

@@ -1,7 +1,7 @@
 import { Category } from '../models/Category';
 import { Product } from '../models/Product';
 import { AppError } from '../utils/AppError';
-import { isValidObjectId, slugify } from '../utils/strings';
+import { escapeRegex, isValidObjectId, slugify } from '../utils/strings';
 import { UploadService } from './upload.service';
 import { CatalogVersionService } from './catalogVersion.service';
 
@@ -82,7 +82,7 @@ export class CategoryService {
     }
 
     const existing = await Category.findOne({
-      $or: [{ slug }, { name: new RegExp(`^${payload.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }],
+      $or: [{ slug }, { name: new RegExp(`^${escapeRegex(payload.name)}$`, 'i') }],
     }).lean();
 
     if (existing) {

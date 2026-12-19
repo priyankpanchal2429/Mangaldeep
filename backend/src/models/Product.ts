@@ -2,6 +2,22 @@ import { Schema, model, Document, Types } from 'mongoose';
 import { AVAILABILITY_STATUSES, AvailabilityStatus } from '../constants';
 import { IProductImage, productImageSchema, baseJsonTransform } from './shared';
 
+function normalizeUniqueList(values: unknown): string[] {
+  if (!Array.isArray(values)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const val of values) {
+    if (typeof val !== 'string') continue;
+    const trimmed = val.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(trimmed);
+  }
+  return result;
+}
+
 export interface IProduct extends Document {
   name: string;
   slug: string;
@@ -63,6 +79,10 @@ const productSchema = new Schema<IProduct>(
     images: {
       type: [productImageSchema],
       default: [],
+      validate: {
+        validator: (arr: unknown[]) => arr.length <= 12,
+        message: 'Maximum 12 images allowed per product',
+      },
     },
     price: {
       type: Number,
@@ -72,10 +92,12 @@ const productSchema = new Schema<IProduct>(
     colors: {
       type: [String],
       default: [],
+      set: normalizeUniqueList,
     },
     sizes: {
       type: [String],
       default: [],
+      set: normalizeUniqueList,
     },
     fabric: {
       type: String,
@@ -112,7 +134,6 @@ const productSchema = new Schema<IProduct>(
     active: {
       type: Boolean,
       default: true,
-      index: true,
     },
   },
   {
@@ -122,9 +143,13 @@ const productSchema = new Schema<IProduct>(
 );
 
 productSchema.index({ name: 'text', sku: 'text', description: 'text', fabric: 'text' });
+productSchema.index({ active: 1, createdAt: -1 });
+productSchema.index({ active: 1, price: 1, createdAt: -1 });
 productSchema.index({ active: 1, categoryId: 1, createdAt: -1 });
 productSchema.index({ active: 1, featured: 1, displayOrder: 1 });
 productSchema.index({ active: 1, newArrival: 1, createdAt: -1 });
 productSchema.index({ active: 1, popular: 1, displayOrder: 1 });
+productSchema.index({ active: 1, categoryId: 1, colors: 1 });
+productSchema.index({ active: 1, categoryId: 1, sizes: 1 });
 
 export const Product = model<IProduct>('Product', productSchema);

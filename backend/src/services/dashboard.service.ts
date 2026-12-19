@@ -4,24 +4,27 @@ import { Banner } from '../models/Banner';
 
 export class DashboardService {
   static async getStats() {
-    const [
-      totalProducts,
-      activeProducts,
-      inactiveProducts,
-      totalCategories,
-      outOfStockProducts,
-      featuredProducts,
-      newArrivals,
-      activeBanners,
-      recentDocs,
-    ] = await Promise.all([
-      Product.countDocuments(),
-      Product.countDocuments({ active: true }),
-      Product.countDocuments({ active: false }),
+    const [productCounts, totalCategories, activeBanners, recentDocs] = await Promise.all([
+      Product.aggregate<{
+        totalProducts: Array<{ count: number }>;
+        activeProducts: Array<{ count: number }>;
+        inactiveProducts: Array<{ count: number }>;
+        outOfStockProducts: Array<{ count: number }>;
+        featuredProducts: Array<{ count: number }>;
+        newArrivals: Array<{ count: number }>;
+      }>([
+        {
+          $facet: {
+            totalProducts: [{ $count: 'count' }],
+            activeProducts: [{ $match: { active: true } }, { $count: 'count' }],
+            inactiveProducts: [{ $match: { active: false } }, { $count: 'count' }],
+            outOfStockProducts: [{ $match: { availability: 'out_of_stock' } }, { $count: 'count' }],
+            featuredProducts: [{ $match: { featured: true } }, { $count: 'count' }],
+            newArrivals: [{ $match: { newArrival: true } }, { $count: 'count' }],
+          },
+        },
+      ]),
       Category.countDocuments(),
-      Product.countDocuments({ availability: 'out_of_stock' }),
-      Product.countDocuments({ featured: true }),
-      Product.countDocuments({ newArrival: true }),
       Banner.countDocuments({ active: true }),
       Product.find()
         .populate('categoryId', 'name slug')
@@ -29,6 +32,14 @@ export class DashboardService {
         .limit(6)
         .lean(),
     ]);
+
+    const facets = productCounts[0];
+    const totalProducts = facets?.totalProducts[0]?.count ?? 0;
+    const activeProducts = facets?.activeProducts[0]?.count ?? 0;
+    const inactiveProducts = facets?.inactiveProducts[0]?.count ?? 0;
+    const outOfStockProducts = facets?.outOfStockProducts[0]?.count ?? 0;
+    const featuredProducts = facets?.featuredProducts[0]?.count ?? 0;
+    const newArrivals = facets?.newArrivals[0]?.count ?? 0;
 
     const recentProducts = recentDocs.map((doc) => {
       const cat = doc.categoryId as unknown as { _id: string; name: string; slug: string } | null;

@@ -5,7 +5,7 @@ export interface IAdmin extends Document {
   username: string;
   passwordHash: string;
   role: 'admin';
-  lastLoginAt?: Date;
+  lastLoginAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }

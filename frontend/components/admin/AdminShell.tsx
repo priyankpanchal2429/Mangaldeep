@@ -140,7 +140,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   className={cn(
                     'flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm transition-colors duration-150',
                     active
-                      ? 'bg-white font-bold text-[#C81E1E]'
+                      ? 'bg-white font-semibold text-maroon'
                       : 'font-medium text-white/84 hover:bg-white/10 hover:text-white'
                   )}
                 >
@@ -182,7 +182,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Desktop Page Heading */}
-          <h2 className="hidden text-xl font-extrabold tracking-[-0.025em] text-charcoal lg:block">
+          <h2 className="hidden text-xl font-semibold tracking-[-0.02em] text-charcoal lg:block">
             {pageTitle}
           </h2>
 

@@ -10,20 +10,20 @@ export interface IProductImage extends IImageAsset {
   order: number;
 }
 
+const imageAssetFields = {
+  url: { type: String, required: true, trim: true },
+  publicId: { type: String, required: true, trim: true },
+  alt: { type: String, default: '', trim: true, maxlength: 200 },
+} as const;
+
 export const imageAssetSchema = new Schema<IImageAsset>(
-  {
-    url: { type: String, required: true, trim: true },
-    publicId: { type: String, required: true, trim: true },
-    alt: { type: String, default: '', trim: true, maxlength: 200 },
-  },
+  { ...imageAssetFields },
   { _id: false }
 );
 
 export const productImageSchema = new Schema<IProductImage>(
   {
-    url: { type: String, required: true, trim: true },
-    publicId: { type: String, required: true, trim: true },
-    alt: { type: String, default: '', trim: true, maxlength: 200 },
+    ...imageAssetFields,
     order: { type: Number, required: true, default: 0, min: 0 },
   },
   { _id: false }

@@ -50,7 +50,18 @@ export class BannerService {
     return created.toJSON();
   }
 
-  static async updateBanner(id: string, payload: Record<string, unknown>) {
+  static async updateBanner(
+    id: string,
+    payload: {
+      title?: string;
+      description?: string;
+      image?: { url: string; publicId: string; alt?: string };
+      link?: string;
+      placement?: BannerPlacement;
+      active?: boolean;
+      displayOrder?: number;
+    }
+  ) {
     if (!isValidObjectId(id)) {
       throw new AppError('Invalid banner ID', 400, 'INVALID_ID');
     }
@@ -61,7 +72,13 @@ export class BannerService {
     }
 
     const oldPublicId = banner.image?.publicId ?? null;
-    Object.assign(banner, payload);
+    if (payload.title !== undefined) banner.title = payload.title;
+    if (payload.description !== undefined) banner.description = payload.description;
+    if (payload.image !== undefined) banner.image = payload.image;
+    if (payload.link !== undefined) banner.link = payload.link;
+    if (payload.placement !== undefined) banner.placement = payload.placement;
+    if (payload.active !== undefined) banner.active = payload.active;
+    if (payload.displayOrder !== undefined) banner.displayOrder = payload.displayOrder;
     await banner.save();
 
     const newPublicId = banner.image?.publicId ?? null;

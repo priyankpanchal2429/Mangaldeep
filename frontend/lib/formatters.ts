@@ -71,3 +71,14 @@ export function optimizeImageUrl(url: string | undefined, width: number): string
   if (/\/upload\/[^/]*(f_auto|q_auto|w_\d+)/.test(url)) return url;
   return url.replace('/upload/', `/upload/f_auto,q_auto:good,w_${width},c_limit/`);
 }
+
+/**
+ * Single source of truth for identifying blouse categories on both Admin and User sides.
+ */
+export function isBlouseCategory(category?: { slug?: string; name?: string } | null): boolean {
+  if (!category) return false;
+  return (
+    Boolean(category.slug?.toLowerCase().includes('blouse')) ||
+    Boolean(category.name?.toLowerCase().includes('blouse'))
+  );
+}

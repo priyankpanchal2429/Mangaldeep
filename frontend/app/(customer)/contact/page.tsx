@@ -28,8 +28,8 @@ export default function ContactPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 pb-10 pt-5 sm:px-6 sm:py-10">
-      {/* Crimson App Hero Card */}
-      <section className="rounded-[28px] bg-gradient-to-br from-maroon to-maroon-dark p-6 text-white shadow-elevated sm:p-8">
+      {/* Solid Maroon App Hero Card */}
+      <section className="rounded-3xl bg-maroon p-6 text-white shadow-elevated sm:p-8">
         <div className="flex flex-col items-center text-center">
           <BrandLogo
             name={companyName}
@@ -37,7 +37,7 @@ export default function ContactPage() {
             variant="inverse"
             size="lg"
           />
-          <p className="mt-3 max-w-md text-[11.5px] leading-snug text-white/85 sm:text-xs">
+          <p className="mt-3 max-w-md text-xs leading-snug text-white/85">
             {settings?.description ||
               'Reach out directly for pricing inquiries, custom sizing, bridal consultations, and showroom availability.'}
           </p>
@@ -47,18 +47,18 @@ export default function ContactPage() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-extrabold text-[#C81E1E] transition-opacity hover:opacity-95"
+              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-sm font-semibold text-maroon transition-opacity hover:opacity-95"
             >
-              <MessageCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+              <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>WhatsApp</span>
             </a>
 
             <a
               href={`tel:${phone}`}
-              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/15 px-4 text-[13px] font-bold text-white transition-colors hover:bg-white/25"
+              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/15 px-4 text-sm font-medium text-white transition-colors hover:bg-white/25"
             >
-              <Phone className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
-              <span>Call Store</span>
+              <Phone className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>Call store</span>
             </a>
           </div>
         </div>
@@ -72,16 +72,16 @@ export default function ContactPage() {
         >
           <div className="flex min-w-0 items-center gap-3.5">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-champagne text-maroon">
-              <Phone className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+              <Phone className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Phone</p>
-              <p className="truncate text-[14px] font-bold text-charcoal tabular-nums">
+              <p className="text-xs font-medium text-ink-muted">Phone</p>
+              <p className="truncate text-sm font-medium text-charcoal tabular-nums">
                 {displayPhone}
               </p>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={2} aria-hidden="true" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden="true" />
         </a>
 
         <a
@@ -92,16 +92,16 @@ export default function ContactPage() {
         >
           <div className="flex min-w-0 items-center gap-3.5">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-champagne text-maroon">
-              <MessageCircle className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+              <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">WhatsApp</p>
-              <p className="truncate text-[14px] font-bold text-charcoal">
+              <p className="text-xs font-medium text-ink-muted">WhatsApp</p>
+              <p className="truncate text-sm font-medium text-charcoal">
                 Chat with {companyName}
               </p>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={2} aria-hidden="true" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden="true" />
         </a>
 
         {settings?.email && (
@@ -111,25 +111,25 @@ export default function ContactPage() {
           >
             <div className="flex min-w-0 items-center gap-3.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-champagne text-maroon">
-                <Mail className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+                <Mail className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Email</p>
-                <p className="truncate text-[14px] font-bold text-charcoal">{settings.email}</p>
+                <p className="text-xs font-medium text-ink-muted">Email</p>
+                <p className="truncate text-sm font-medium text-charcoal">{settings.email}</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={2} aria-hidden="true" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden="true" />
           </a>
         )}
 
         {settings?.address && (
           <div className="flex items-start gap-3.5 px-4 py-3.5 sm:px-5">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-champagne text-maroon">
-              <MapPin className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+              <MapPin className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Address</p>
-              <p className="mt-0.5 text-[13.5px] font-medium leading-relaxed text-charcoal">
+              <p className="text-xs font-medium text-ink-muted">Address</p>
+              <p className="mt-0.5 text-sm font-normal leading-relaxed text-charcoal">
                 {settings.address}
               </p>
             </div>
@@ -145,16 +145,16 @@ export default function ContactPage() {
           >
             <div className="flex min-w-0 items-center gap-3.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-champagne text-maroon">
-                <Globe className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+                <Globe className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Website</p>
-                <p className="truncate text-[14px] font-bold text-charcoal">
+                <p className="text-xs font-medium text-ink-muted">Website</p>
+                <p className="truncate text-sm font-medium text-charcoal">
                   {settings.socialLinks.website}
                 </p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={2} aria-hidden="true" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.75} aria-hidden="true" />
           </a>
         )}
       </section>
@@ -167,9 +167,9 @@ export default function ContactPage() {
               href={settings.socialLinks.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border-soft bg-surface text-[13px] font-bold text-charcoal shadow-soft transition-colors hover:border-maroon/40 hover:text-maroon"
+              className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border-soft bg-surface text-sm font-medium text-charcoal shadow-soft transition-colors hover:border-maroon/40 hover:text-maroon"
             >
-              <Instagram className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              <Instagram className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Instagram</span>
             </a>
           )}
@@ -178,9 +178,9 @@ export default function ContactPage() {
               href={settings.socialLinks.facebook}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border-soft bg-surface text-[13px] font-bold text-charcoal shadow-soft transition-colors hover:border-maroon/40 hover:text-maroon"
+              className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border-soft bg-surface text-sm font-medium text-charcoal shadow-soft transition-colors hover:border-maroon/40 hover:text-maroon"
             >
-              <Facebook className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              <Facebook className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Facebook</span>
             </a>
           )}

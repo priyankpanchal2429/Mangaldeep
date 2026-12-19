@@ -49,7 +49,7 @@ export function CatalogSyncWatcher() {
       }
     };
     const onPopState = () => {
-      void queryClient.refetchQueries({ type: 'active' });
+      void checkVersion();
     };
 
     window.addEventListener('focus', onFocus);

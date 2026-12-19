@@ -48,14 +48,22 @@ class ApiClient {
       query?: Record<string, string | number | boolean | undefined | null>;
     } = {}
   ): Promise<ApiResult<T>> {
-    const { query, headers, body, ...rest } = options;
+    const { query, headers, body, signal, ...rest } = options;
     const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+    const controller = new AbortController();
+    const timeoutId = globalThis.setTimeout(() => controller.abort(), 15_000);
+    const onExternalAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) controller.abort();
+      else signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
 
     let response: Response;
     try {
       response = await fetch(this.buildUrl(path, query), {
         credentials: 'include',
         cache: 'no-store',
+        signal: controller.signal,
         headers: {
           ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
           ...headers,
@@ -63,12 +71,22 @@ class ApiClient {
         body,
         ...rest,
       });
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError' && !signal?.aborted) {
+        throw new ApiError(
+          'Request timed out. Please try again in a moment.',
+          408,
+          'TIMEOUT'
+        );
+      }
       throw new ApiError(
         'Unable to reach server. Please check your internet connection.',
         0,
         'NETWORK_ERROR'
       );
+    } finally {
+      globalThis.clearTimeout(timeoutId);
+      signal?.removeEventListener('abort', onExternalAbort);
     }
 
     const contentType = response.headers.get('content-type') || '';

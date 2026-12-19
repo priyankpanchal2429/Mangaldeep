@@ -45,7 +45,6 @@ const bannerSchema = new Schema<IBanner>(
       enum: ['hero', 'promo'],
       default: 'hero',
       required: true,
-      index: true,
     },
     active: {
       type: Boolean,

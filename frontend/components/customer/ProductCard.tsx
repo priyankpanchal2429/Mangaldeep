@@ -116,7 +116,7 @@ export function ProductCard({ product, showPrices }: ProductCardProps) {
 
           <div className="mt-auto pt-2 flex items-baseline gap-2 tabular-nums">
             {showPrices && product.price !== null ? (
-              <span className="text-[15px] font-extrabold text-charcoal">
+              <span className="text-sm font-semibold text-charcoal">
                 {formatInrPrice(product.price)}
               </span>
             ) : (

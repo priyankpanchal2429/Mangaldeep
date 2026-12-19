@@ -225,7 +225,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
           )}
 
           {/* Category (left) + Color (right) in brand red */}
-          <div className="flex items-center justify-between gap-3 text-xs font-extrabold text-maroon">
+          <div className="flex items-center justify-between gap-3 text-xs font-medium text-maroon">
             <Link
               href={product.category ? `/products?category=${product.category.slug}` : '/products'}
               className="hover:underline truncate"
@@ -240,16 +240,16 @@ export function ProductDetailView({ slug }: { slug: string }) {
 
           {/* Product Title (left) + Price (right) */}
           <div className="flex items-start justify-between gap-4 -mt-3">
-            <h1 className="min-w-0 font-sans text-[22px] sm:text-3xl font-extrabold text-charcoal leading-[1.2] tracking-[-0.025em]">
+            <h1 className="min-w-0 font-sans text-xl sm:text-3xl font-semibold text-charcoal leading-tight tracking-[-0.02em]">
               {product.name}
             </h1>
             <div className="shrink-0 text-right">
               {showPrices && product.price !== null ? (
-                <p className="text-[22px] sm:text-2xl font-extrabold text-maroon leading-none tabular-nums">
+                <p className="text-xl sm:text-2xl font-semibold text-maroon leading-none tabular-nums">
                   {formatInrPrice(product.price)}
                 </p>
               ) : (
-                <p className="rounded-full bg-champagne px-3 py-1 text-[11px] font-bold text-maroon whitespace-nowrap">
+                <p className="text-xs font-medium text-maroon whitespace-nowrap">
                   Inquire for price
                 </p>
               )}
@@ -259,8 +259,8 @@ export function ProductDetailView({ slug }: { slug: string }) {
           {/* SELECT SIZE / FIT (rounded-2xl buttons matching screenshot) */}
           {product.sizes.length > 0 && (
             <div className="space-y-2.5">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-ink-muted">
-                Select Size / Fit
+              <p className="text-xs font-medium text-ink-muted">
+                Select size / fit
               </p>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((size) => {
@@ -272,7 +272,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
                       onClick={() => setSelectedSize(active ? null : size)}
                       aria-pressed={active}
                       className={cn(
-                        'min-w-[50px] h-12 rounded-2xl border px-4 text-sm font-extrabold transition-colors duration-150 cursor-pointer',
+                        'min-w-[52px] h-12 rounded-2xl border px-4 text-sm font-semibold transition-colors duration-150 cursor-pointer',
                         active
                           ? 'bg-maroon border-maroon text-white shadow-xs'
                           : 'bg-surface border-border-soft text-charcoal hover:border-maroon/40'
@@ -289,8 +289,8 @@ export function ProductDetailView({ slug }: { slug: string }) {
           {/* Optional Color Selector when multiple colors exist */}
           {product.colors.length > 1 && (
             <div className="space-y-2">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-ink-muted">
-                Available Colors
+              <p className="text-xs font-medium text-ink-muted">
+                Available colors
               </p>
               <div className="flex flex-wrap gap-2">
                 {product.colors.map((color) => {
@@ -325,13 +325,13 @@ export function ProductDetailView({ slug }: { slug: string }) {
           )}
 
           {/* 2x2 Rounded Specs Box (Fabric / Availability / Color / Code) */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-[22px] border border-border-soft bg-ivory-deep p-4">
+          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-border-soft bg-ivory-deep p-4">
             {specs.map((item) => (
               <div key={item.label} className="min-w-0">
-                <p className="text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-ink-muted">
+                <p className="text-xs font-medium text-ink-muted">
                   {item.label}
                 </p>
-                <p className="mt-0.5 text-[13.5px] font-normal text-charcoal leading-snug break-words">
+                <p className="mt-0.5 text-sm font-normal text-charcoal leading-snug break-words">
                   {item.value}
                 </p>
               </div>
@@ -366,7 +366,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
               type="button"
               onClick={handleSave}
               className={cn(
-                'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border px-6 text-sm font-extrabold transition-colors cursor-pointer',
+                'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border px-6 text-sm font-semibold transition-colors cursor-pointer',
                 saved
                   ? 'border-maroon/40 bg-champagne/60 text-maroon'
                   : 'border-border-soft bg-ivory-deep text-charcoal hover:bg-champagne/40'
@@ -376,9 +376,9 @@ export function ProductDetailView({ slug }: { slug: string }) {
               <span>{saved ? 'Saved' : 'Save'}</span>
             </button>
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-              <Button size="lg" className="w-full h-12 text-sm font-extrabold">
-                <MessageCircle className="h-4 w-4" strokeWidth={2.1} />
-                For More Details
+              <Button size="lg" className="w-full h-12 text-sm font-semibold">
+                <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+                For more details
               </Button>
             </a>
           </div>
@@ -392,7 +392,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
             type="button"
             onClick={handleSave}
             className={cn(
-              'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border px-5 text-sm font-extrabold transition-colors cursor-pointer',
+              'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors cursor-pointer',
               saved
                 ? 'border-maroon/40 bg-champagne/60 text-maroon'
                 : 'border-border-soft bg-ivory-deep text-charcoal'
@@ -402,9 +402,9 @@ export function ProductDetailView({ slug }: { slug: string }) {
             <span>{saved ? 'Saved' : 'Save'}</span>
           </button>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-0">
-            <Button size="lg" className="w-full h-12 text-sm font-extrabold">
-              <MessageCircle className="h-4 w-4" strokeWidth={2.1} />
-              For More Details
+            <Button size="lg" className="w-full h-12 text-sm font-semibold">
+              <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+              For more details
             </Button>
           </a>
         </div>

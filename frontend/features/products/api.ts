@@ -10,6 +10,7 @@ export interface ProductQueryParams {
   featured?: boolean;
   newArrival?: boolean;
   popular?: boolean;
+  includeFacets?: boolean;
   active?: 'true' | 'false' | 'all';
   sort?: string;
   page?: number;
@@ -58,6 +59,7 @@ export const productsApi = {
       featured: params.featured ? 'true' : undefined,
       newArrival: params.newArrival ? 'true' : undefined,
       popular: params.popular ? 'true' : undefined,
+      includeFacets: params.includeFacets ? 'true' : undefined,
       active: params.active,
       sort: params.sort,
       page: params.page,

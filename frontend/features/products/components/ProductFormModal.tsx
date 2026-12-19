@@ -6,6 +6,7 @@ import { AvailabilityStatus, Category, Product, ProductImage } from '@/types';
 import { ProductPayload } from '@/features/products/api';
 import { Button, Input, Modal, Select, Textarea, Toggle, useToast } from '@/components/ui';
 import { MultiImageManager } from '@/components/admin/MultiImageManager';
+import { isBlouseCategory as checkBlouseCategory } from '@/lib/formatters';
 import { cn } from '@/lib/cn';
 
 const STANDARD_PRESET_SIZES = ['S', 'M', 'L', 'XL', 'XXL'] as const;
@@ -123,11 +124,7 @@ export function ProductFormModal({
   };
 
   const selectedCategory = categories.find((c) => c.id === form.categoryId);
-  const isBlouseCategory = Boolean(
-    selectedCategory &&
-      (selectedCategory.slug.toLowerCase().includes('blouse') ||
-        selectedCategory.name.toLowerCase().includes('blouse'))
-  );
+  const isBlouseCategory = checkBlouseCategory(selectedCategory);
   const presetSizes = isBlouseCategory ? BLOUSE_PRESET_SIZES : STANDARD_PRESET_SIZES;
 
   const customSizes = form.sizes.filter(
@@ -257,7 +254,7 @@ export function ProductFormModal({
                     onClick={() => toggleSize(size)}
                     aria-pressed={selected}
                     className={cn(
-                      'min-w-[52px] h-11 rounded-2xl border px-3.5 text-sm font-extrabold transition-colors cursor-pointer',
+                      'min-w-[52px] h-11 rounded-2xl border px-3.5 text-sm font-semibold transition-colors cursor-pointer',
                       selected
                         ? 'bg-maroon border-maroon text-white shadow-xs'
                         : 'bg-surface border-border-soft text-charcoal hover:border-maroon/40'

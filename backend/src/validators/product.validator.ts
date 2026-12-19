@@ -31,6 +31,7 @@ export const productQuerySchema = z.object({
   featured: z.enum(['true', 'false']).optional(),
   newArrival: z.enum(['true', 'false']).optional(),
   popular: z.enum(['true', 'false']).optional(),
+  includeFacets: z.enum(['true', 'false']).optional(),
   active: z.enum(['true', 'false', 'all']).optional(),
   sort: z
     .enum(['newest', 'oldest', 'price_asc', 'price_desc', 'name_asc', 'name_desc', 'order'])
